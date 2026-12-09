@@ -119,7 +119,7 @@ class ContactEditorViewState @Inject constructor(
                 onMessage(R.string.editor_deleted)
                 _savedEvent.call()
             } catch (e: Exception) {
-                onError(R.string.editor_error_save)
+                onError(R.string.editor_error_delete)
             }
         }
     }

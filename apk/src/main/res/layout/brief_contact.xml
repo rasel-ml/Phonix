@@ -39,7 +39,7 @@
                 android:layout_marginTop="@dimen/default_spacing"
                 android:layout_marginEnd="@dimen/default_spacing"
                 android:maxLines="2"
-                android:textAppearance="@style/Chooloo.Text.Headline"
+                android:textAppearance="@style/Phonix.Text.Headline"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/brief_contact_icon_fav"
                 tools:text="Jesus" />
@@ -49,7 +49,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/default_spacing_small"
-                android:textAppearance="@style/Chooloo.Text.Body"
+                android:textAppearance="@style/Phonix.Text.Body"
                 app:layout_constraintStart_toStartOf="@id/brief_contact_text_name"
                 app:layout_constraintTop_toBottomOf="@id/brief_contact_text_name"
                 tools:text="023804932" />
@@ -67,7 +67,7 @@
                 app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@id/brief_contact_text_name"
-                app:shapeAppearanceOverlay="@style/Chooloo.Image.Profile" />
+                app:shapeAppearanceOverlay="@style/Phonix.Image.Profile" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <include

@@ -9,7 +9,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/brief_contact_button_call"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Phonix.Button.Primary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_columnWeight="1"
@@ -21,7 +21,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/brief_contact_button_edit"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Phonix.Button.Primary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_columnWeight="1"
@@ -36,7 +36,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/brief_contact_button_sms"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Phonix.Button.Primary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_columnWeight="1"
@@ -48,7 +48,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/brief_contact_button_more"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Phonix.Button.Primary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_columnWeight="1"

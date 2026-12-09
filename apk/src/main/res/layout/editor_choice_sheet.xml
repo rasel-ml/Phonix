@@ -13,7 +13,7 @@
         android:layout_marginStart="@dimen/default_spacing"
         android:layout_marginEnd="@dimen/default_spacing"
         android:layout_marginBottom="@dimen/default_spacing_small_plus"
-        android:textAppearance="@style/Chooloo.Text.Headline" />
+        android:textAppearance="@style/Phonix.Text.Headline" />
 
     <ScrollView
         android:layout_width="match_parent"

@@ -9,13 +9,13 @@ import app.mrm.phonix.lib.interactor.permission.PermissionsInteractor
 import app.mrm.phonix.lib.interactor.preferences.PreferencesInteractor
 import app.mrm.phonix.lib.interactor.string.StringsInteractor
 import app.mrm.phonix.lib.ui.base.BaseViewState
+import app.mrm.phonix.lib.util.PhoneNumberUtils
 import app.mrm.phonix.lib.util.DataLiveEvent
 import app.mrm.phonix.lib.util.LiveEvent
 import app.mrm.phonix.lib.util.MutableDataLiveEvent
 import app.mrm.phonix.lib.util.MutableLiveEvent
 import app.mrm.phonix.R
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.net.URLDecoder
 import javax.inject.Inject
 
 @HiltViewModel
@@ -43,7 +43,13 @@ class MainViewState @Inject constructor(
 
     override fun attach() {
         super.attach()
-        permissions.checkDefaultDialer { requestNotificationPermission() }
+        if (sDefaultDialerAsked) {
+            requestNotificationPermission()
+        } else {
+            // asked once per app start, not every time the screen is opened
+            sDefaultDialerAsked = true
+            permissions.checkDefaultDialer { requestNotificationPermission() }
+        }
         _currentPageIndex.value = MainPages.initialIndex(preferences)
         _searchHint.value = strings.getString(R.string.hint_search_items)
     }
@@ -65,8 +71,7 @@ class MainViewState @Inject constructor(
 
     fun onViewIntent(intent: Intent) {
         try {
-            val intentText = URLDecoder.decode(intent.dataString ?: "", "utf-8")
-            _showDialerEvent.call(intentText.substringAfter("tel:").trim())
+            _showDialerEvent.call(PhoneNumberUtils.numberFromDialData(intent.dataString))
         } catch (e: Exception) {
             onError(R.string.error_couldnt_get_number_from_intent)
         }
@@ -79,5 +84,9 @@ class MainViewState @Inject constructor(
 
     fun onPageSelected(pageIndex: Int) {
         _currentPageIndex.value = pageIndex
+    }
+
+    private companion object {
+        var sDefaultDialerAsked = false
     }
 }

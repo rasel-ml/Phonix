@@ -11,6 +11,12 @@
 - **Built-in contact viewer and editor:** view, add and edit contacts without leaving the app
 - **Cool Material design:** clean Material 3 look with light and dark themes and an adaptive icon
 
+## Building
+
+- Debug: `./gradlew :apk:assembleDebug`
+- Unit tests: `./gradlew :apk:testDebugUnitTest`
+- Release: `./gradlew :apk:assembleRelease`. It is only signed (and so installable) when these environment variables are set: `PHONIX_KEYSTORE_FILE`, `PHONIX_KEYSTORE_PASSWORD`, `PHONIX_KEY_ALIAS`, `PHONIX_KEY_PASSWORD`. In CI, add the secrets `PHONIX_KEYSTORE_BASE64`, `PHONIX_KEYSTORE_PASSWORD`, `PHONIX_KEY_ALIAS` and `PHONIX_KEY_PASSWORD`. Pushing a tag like `v1.7.1` also publishes a GitHub release.
+
 ## Acknowledgements
 
 Phonix is a fork of [Koler](https://github.com/Chooloo/koler), and keeps much of its architecture and design.

@@ -15,42 +15,55 @@ import androidx.annotation.RequiresApi
 import app.mrm.phonix.R
 import app.mrm.phonix.lib.data.model.Call.State.*
 import app.mrm.phonix.lib.util.baseobservable.BaseObservable
-import java.util.stream.Collectors
-import java.util.stream.Stream
+import java.util.concurrent.atomic.AtomicInteger
 
 class CantHoldCallException : Exception()
 class CantSwapCallException : Exception()
 class CantMergeCallException : Exception()
 class CantLeaveConferenceException : Exception()
 
-class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() {
+/**
+ * Wraps a telecom call. Use [Call.of] to get an instance: there is exactly one wrapper per telecom
+ * call, so ids, equality and the registered telecom callback stay consistent.
+ */
+class Call private constructor(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() {
     interface Listener {
         fun onCallChanged(call: Call)
     }
 
     private var _phoneAccountSelected: Boolean = false
-    private val _id: String = Call::class.java.simpleName + sIdCounter++
+    private val _id: String = Call::class.java.simpleName + sIdCounter.getAndIncrement()
     private val _call: android.telecom.Call = telecomCall
     private val _pastStates = mutableListOf<State>()
 
+    private val _callback = object : android.telecom.Call.Callback() {
+        override fun onStateChanged(call: android.telecom.Call?, state: Int) {
+            // record the state first, so listeners already see it in the history
+            _pastStates.add(State.fromTelecomState(state))
+            invokeListeners { it.onCallChanged(this@Call) }
+        }
+
+        override fun onDetailsChanged(call: android.telecom.Call?, details: Details?) {
+            invokeListeners { it.onCallChanged(this@Call) }
+        }
+
+        override fun onConferenceableCallsChanged(
+            call: android.telecom.Call?,
+            conferenceableCalls: MutableList<android.telecom.Call>?
+        ) {
+            invokeListeners { it.onCallChanged(this@Call) }
+        }
+    }
+
     init {
-        _call.registerCallback(object : android.telecom.Call.Callback() {
-            override fun onStateChanged(call: android.telecom.Call?, state: Int) {
-                invokeListeners { it.onCallChanged(this@Call) }
-                _pastStates.add(State.fromTelecomState(state))
-            }
+        // seed the history with the state the call starts in (needed to tell the direction on
+        // Android 9 and below)
+        _pastStates.add(state)
+        _call.registerCallback(_callback)
+    }
 
-            override fun onDetailsChanged(call: android.telecom.Call?, details: Details?) {
-                invokeListeners { it.onCallChanged(this@Call) }
-            }
-
-            override fun onConferenceableCallsChanged(
-                call: android.telecom.Call?,
-                conferenceableCalls: MutableList<android.telecom.Call>?
-            ) {
-                invokeListeners { it.onCallChanged(this@Call) }
-            }
-        })
+    private fun release() {
+        _call.unregisterCallback(_callback)
     }
 
     val id: String
@@ -85,7 +98,7 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
         get() = details.connectTimeMillis
 
     val parentCall: Call?
-        get() = if (_call.parent != null) Call(_call.parent) else null
+        get() = _call.parent?.let { of(it) }
 
     val callSubject: String?
         get() = if (extras.containsKey(Connection.EXTRA_CALL_SUBJECT)) {
@@ -119,7 +132,7 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
     val details: Details
         get() = _call.details
 
-    val phoneAccountHandle: PhoneAccountHandle
+    val phoneAccountHandle: PhoneAccountHandle?
         get() = details.accountHandle
 
     val availablePhoneAccounts: List<PhoneAccountHandle>
@@ -155,11 +168,12 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
         get() = if (SDK_INT >= Q) {
             _call.details.callDirection == DIRECTION_OUTGOING
         } else {
-            DIALING in _pastStates
+            // a call that never rang is one we placed
+            INCOMING !in _pastStates
         }
 
     val children: List<Call>
-        get() = _call.children.map(::Call).toList()
+        get() = _call.children.map { of(it) }
 
     val isConference: Boolean
         get() = details.hasProperty(Details.PROPERTY_CONFERENCE)
@@ -265,11 +279,7 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
         return other is Call && telecomCall == other.telecomCall
     }
 
-    override fun hashCode(): Int {
-        var result = _id.hashCode()
-        result = 31 * result + _call.hashCode()
-        return result
-    }
+    override fun hashCode(): Int = _call.hashCode()
 
 
     enum class State(private val state: Int, val stringRes: Int) {
@@ -287,15 +297,26 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
 
         companion object {
             fun fromTelecomState(state: Int): State =
-                Stream.of(*values()).filter { callState: State -> callState.state == state }
-                    .findFirst().orElse(UNKNOWN)
+                values().firstOrNull { it.state == state } ?: UNKNOWN
         }
     }
 
     companion object {
-        private var sIdCounter = 0
+        private val sIdCounter = AtomicInteger(0)
+        private val sWrappers = HashMap<android.telecom.Call, Call>()
+
+        /** the one wrapper of [telecomCall], created on first use */
+        @Synchronized
+        fun of(telecomCall: android.telecom.Call): Call =
+            sWrappers.getOrPut(telecomCall) { Call(telecomCall) }
+
+        /** stops tracking a telecom call that is gone */
+        @Synchronized
+        fun forget(telecomCall: android.telecom.Call) {
+            sWrappers.remove(telecomCall)?.release()
+        }
 
         fun fromTelecomCalls(telecomCalls: List<android.telecom.Call>): List<Call> =
-            telecomCalls.stream().map(::Call).collect(Collectors.toList())
+            telecomCalls.map { of(it) }
     }
 }

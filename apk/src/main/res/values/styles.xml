@@ -1,30 +1,30 @@
 <resources>
 
-    <style name="Chooloo" />
+    <style name="Phonix" />
 
     <!--region text -->
-    <style name="Chooloo.Text" parent="android:TextAppearance">
+    <style name="Phonix.Text" parent="android:TextAppearance">
         <item name="android:ellipsize">end</item>
         <item name="android:fontFamily">@font/google_sans_medium</item>
     </style>
 
-    <style name="Chooloo.Text.Headline" parent='TextAppearance.Material3.HeadlineMedium'>
+    <style name="Phonix.Text.Headline" parent='TextAppearance.Material3.HeadlineMedium'>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/google_sans_bold</item>
     </style>
 
-    <style name="Chooloo.Text.Title" parent="TextAppearance.Material3.TitleMedium">
+    <style name="Phonix.Text.Title" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:fontFamily">@font/google_sans_bold</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Chooloo.Text.Title.Small" parent="TextAppearance.Material3.TitleSmall" />
+    <style name="Phonix.Text.Title.Small" parent="TextAppearance.Material3.TitleSmall" />
 
-    <style name="Chooloo.Text.Body" parent="TextAppearance.Material3.BodySmall">
+    <style name="Phonix.Text.Body" parent="TextAppearance.Material3.BodySmall">
         <item name="android:fontFamily">@font/google_sans_bold</item>
     </style>
 
-    <style name="Chooloo.Text.Caption" parent="TextAppearance.Material3.LabelSmall">
+    <style name="Phonix.Text.Caption" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:fontFamily">@font/google_sans_bold</item>
         <item name="android:textColor">?android:textColorHint</item>
     </style>
@@ -32,9 +32,9 @@
     <!--endregion-->
 
     <!--region image-->
-    <style name="Chooloo.Image" />
+    <style name="Phonix.Image" />
 
-    <style name="Chooloo.Image.Profile">
+    <style name="Phonix.Image.Profile">
         <item name="android:src">@drawable/person</item>
         <item name="cornerSize">50%</item>
         <item name="cornerFamily">rounded</item>
@@ -42,28 +42,28 @@
     <!--endregion-->
 
     <!--region bottom dialog -->
-    <style name="Chooloo.BottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
+    <style name="Phonix.BottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">@dimen/popup_dim_amount</item>
-        <item name="bottomSheetStyle">@style/Chooloo.BottomDialog.BottomSheetStyle</item>
+        <item name="bottomSheetStyle">@style/Phonix.BottomDialog.BottomSheetStyle</item>
         <item name="elevationOverlayEnabled">false</item>
     </style>
 
     <!-- alert dialogs get the same dim (and blur on Android 12+, see values-v31) -->
-    <style name="Chooloo.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+    <style name="Phonix.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">@dimen/popup_dim_amount</item>
     </style>
 
-    <style name="Chooloo.BottomDialog" />
+    <style name="Phonix.BottomDialog" />
 
-    <style name="Chooloo.BottomDialog.BottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="shapeAppearanceOverlay">@style/Chooloo.BottomDialog.ShapeAppearanceOverlay
+    <style name="Phonix.BottomDialog.BottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/Phonix.BottomDialog.ShapeAppearanceOverlay
         </item>
         <item name="behavior_peekHeight">600dp</item>
     </style>
 
-    <style name="Chooloo.BottomDialog.ShapeAppearanceOverlay">
+    <style name="Phonix.BottomDialog.ShapeAppearanceOverlay">
         <item name="android:windowTranslucentStatus">true</item>
         <item name="cornerSizeTopRight">@dimen/corner_radius</item>
         <item name="cornerSizeTopLeft">@dimen/corner_radius</item>
@@ -72,13 +72,13 @@
     <!--endregion-->
 
     <!--region list view -->
-    <style name="Chooloo.ListView">
+    <style name="Phonix.ListView">
         <item name="android:scrollbars">none</item>
         <item name="layoutManager">androidx.recyclerview.widget.LinearLayoutManager</item>
         <item name="android:divider">@android:color/transparent</item>
     </style>
 
-    <style name="Chooloo.FastScrollView" parent="Chooloo.ListView">
+    <style name="Phonix.FastScrollView" parent="Phonix.ListView">
         <item name="hideScrollbar">false</item>
         <item name="bubbleColor">?colorSurfaceVariant</item>
         <item name="bubbleTextColor">?colorOnSurfaceVariant</item>
@@ -87,12 +87,12 @@
     <!--endregion-->
 
     <!--region button-->
-    <style name="Chooloo.Button">
+    <style name="Phonix.Button">
         <item name="android:scaleType">fitCenter</item>
         <item name="android:adjustViewBounds">true</item>
     </style>
 
-    <style name="Chooloo.Button.Primary">
+    <style name="Phonix.Button.Primary">
         <item name="android:padding">8dp</item>
         <item name="android:background">@drawable/bubble_background</item>
         <item name="android:textColor">?colorOnSecondaryContainer</item>
@@ -100,38 +100,38 @@
         <item name="android:backgroundTint">?colorSecondaryContainer</item>
     </style>
 
-    <style name="Chooloo.Button.Primary.Selectable">
+    <style name="Phonix.Button.Primary.Selectable">
         <item name="android:tint">?colorOnSurfaceVariant</item>
         <item name="android:textColor">?colorOnSurfaceVariant</item>
         <item name="android:backgroundTint">?colorSurfaceVariant</item>
     </style>
 
-    <style name="Chooloo.Button.Primary.Secondary">
+    <style name="Phonix.Button.Primary.Secondary">
         <item name="android:tint">?colorOnSurface</item>
         <item name="android:backgroundTint">?colorSurface</item>
     </style>
 
-    <style name="Chooloo.Button.Secondary">
+    <style name="Phonix.Button.Secondary">
         <item name="android:padding">8dp</item>
         <item name="android:tint">?colorOnSurfaceVariant</item>
         <item name="android:backgroundTint">?colorSurfaceVariant</item>
     </style>
 
-    <style name="Chooloo.Button.Secondary.Icon">
+    <style name="Phonix.Button.Secondary.Icon">
         <item name="android:background">@drawable/circle_background</item>
     </style>
 
-    <style name="Chooloo.Button.FAB" parent="Widget.Material3.FloatingActionButton.Primary">
+    <style name="Phonix.Button.FAB" parent="Widget.Material3.FloatingActionButton.Primary">
         <item name="elevation">0dp</item>
     </style>
 
-    <style name="Chooloo.Button.FAB.Primary" parent="Widget.Material3.FloatingActionButton.Large.Primary">
+    <style name="Phonix.Button.FAB.Primary" parent="Widget.Material3.FloatingActionButton.Large.Primary">
         <item name="elevation">0dp</item>
         <item name="tint">?colorOnSecondaryContainer</item>
         <item name="backgroundTint">?colorSecondaryContainer</item>
     </style>
 
-    <style name="Chooloo.Button.FAB.Secondary" parent="Widget.Material3.FloatingActionButton.Secondary">
+    <style name="Phonix.Button.FAB.Secondary" parent="Widget.Material3.FloatingActionButton.Secondary">
         <item name="backgroundTint">?colorSecondaryContainer</item>
         <item name="tint">?colorOnSecondaryContainer</item>
         <item name="fabCustomSize">60dp</item>
@@ -140,7 +140,7 @@
     <!--endregion-->
 
     <!--region contact editor-->
-    <style name="Chooloo.Input" parent="Widget.Material3.TextInputLayout.FilledBox">
+    <style name="Phonix.Input" parent="Widget.Material3.TextInputLayout.FilledBox">
         <item name="boxBackgroundColor">?colorSurfaceVariant</item>
         <item name="boxStrokeWidth">0dp</item>
         <item name="boxStrokeWidthFocused">0dp</item>
@@ -152,7 +152,7 @@
         <item name="android:textColorHint">?colorOnSurfaceVariant</item>
     </style>
 
-    <style name="Chooloo.Button.Type" parent="Widget.Material3.Button.TonalButton">
+    <style name="Phonix.Button.Type" parent="Widget.Material3.Button.TonalButton">
         <item name="backgroundTint">?colorSecondaryContainer</item>
         <item name="android:textColor">?colorOnSecondaryContainer</item>
         <item name="icon">@drawable/arrow_drop_down</item>
@@ -165,7 +165,7 @@
         <item name="android:textAllCaps">false</item>
     </style>
 
-    <style name="Chooloo.Button.Save" parent="Widget.Material3.Button">
+    <style name="Phonix.Button.Save" parent="Widget.Material3.Button">
         <item name="backgroundTint">?colorSecondaryContainer</item>
         <item name="android:textColor">?colorOnSecondaryContainer</item>
         <item name="cornerRadius">@dimen/corner_radius</item>
@@ -173,7 +173,7 @@
         <item name="android:fontFamily">@font/google_sans_bold</item>
     </style>
 
-    <style name="Chooloo.Button.Add" parent="Widget.Material3.Button.TextButton">
+    <style name="Phonix.Button.Add" parent="Widget.Material3.Button.TextButton">
         <item name="android:textColor">?colorOnSurfaceVariant</item>
         <item name="iconTint">?colorOnSurfaceVariant</item>
         <item name="cornerRadius">@dimen/corner_radius</item>

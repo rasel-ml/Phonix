@@ -23,7 +23,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.DialpadEditText
         android:id="@+id/dialpad_edit_text"
-        style="@style/Chooloo.Text.Headline"
+        style="@style/Phonix.Text.Headline"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/default_spacing_big"
@@ -113,7 +113,7 @@
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/dialpad_button_call"
-        style="@style/Chooloo.Button.FAB.Primary"
+        style="@style/Phonix.Button.FAB.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/default_spacing"
@@ -124,7 +124,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/dialpad_button_delete"
-        style="@style/Chooloo.Button.Secondary.Icon"
+        style="@style/Phonix.Button.Secondary.Icon"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:layout_margin="@dimen/default_spacing"
@@ -140,7 +140,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/dialpad_button_add_contact"
-        style="@style/Chooloo.Button.Secondary.Icon"
+        style="@style/Phonix.Button.Secondary.Icon"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:layout_margin="@dimen/default_spacing"

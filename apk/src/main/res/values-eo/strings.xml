@@ -4,8 +4,6 @@
     <string name="number_copied_to_clipboard">Numero kopiita al tondejo</string>
     <string name="action_answer">Respondi</string>
     <string name="action_hangup">Finigi</string>
-    <string name="action_yes">Jes</string>
-    <string name="action_no">Ne</string>
     <string name="app_name">Phonix</string>
     <string name="hint_search">Serĉi</string>
     <string name="app_source_url">https://github.com/Chooloo/call_manage</string>
@@ -20,14 +18,12 @@
     <string name="call_status_disconnected">Telefonado finis</string>
     <string name="call_status_active">Telefonado farata</string>
     <string name="pref_title_animations">Animacioj</string>
-    <string name="pref_title_app_color">Akcenta koloro</string>
     <string name="error_no_results">Sen rezultoj :/</string>
     <string name="error_no_results_phones">Neniu telefonaj numeroj :/</string>
     <string name="error_no_results_contacts">Neniu kontaktoj :/</string>
     <string name="error_no_results_recents">Neniu lastatempaj :/</string>
     <string name="error_no_permissions_contacts">Mi bezonas permeson por legi kontaktojn :)</string>
     <string name="error_no_permissions_recents">Mi bezonas permeson por legi alvokan protokolon :)</string>
-    <string name="error_no_permissions_phones">Mi bezonas permeson por legi kontaktojn :)</string>
     <string name="dialpad_0_letters">+</string>
     <string name="dialpad_star_letters" />
     <string name="dialpad_pound_letters" />

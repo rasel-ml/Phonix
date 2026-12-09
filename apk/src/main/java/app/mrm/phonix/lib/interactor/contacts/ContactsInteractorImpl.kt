@@ -58,6 +58,7 @@ class ContactsInteractorImpl @Inject constructor(
 
     override suspend fun getIsContactBlocked(contactId: Long): Boolean {
         val contactAccounts = phones.getContactAccounts(contactId)
-        return contactAccounts.all { blocked.isNumberBlocked(it.number) }
+        // a contact without any number can't be blocked
+        return contactAccounts.isNotEmpty() && contactAccounts.all { blocked.isNumberBlocked(it.number) }
     }
 }

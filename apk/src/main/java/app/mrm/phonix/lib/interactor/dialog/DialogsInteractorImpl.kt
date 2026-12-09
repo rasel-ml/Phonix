@@ -8,30 +8,23 @@ import android.telecom.TelecomManager
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import app.mrm.phonix.R
-import app.mrm.phonix.lib.data.model.SimAccount
 import app.mrm.phonix.lib.di.factory.fragment.FragmentFactory
 import app.mrm.phonix.lib.interactor.callaudio.CallAudiosInteractor
 import app.mrm.phonix.lib.interactor.preferences.PreferencesInteractor
 import app.mrm.phonix.lib.interactor.preferences.PreferencesInteractor.Companion.IncomingCallMode
 import app.mrm.phonix.lib.interactor.preferences.PreferencesInteractor.Companion.Page
 import app.mrm.phonix.lib.interactor.prompt.PromptsInteractor
-import app.mrm.phonix.lib.interactor.sim.SimsInteractor
 import app.mrm.phonix.lib.interactor.string.StringsInteractor
 import app.mrm.phonix.lib.interactor.theme.ThemesInteractor.ThemeMode
-import app.mrm.phonix.lib.ui.base.BaseActivity
 import app.mrm.phonix.lib.util.baseobservable.BaseObservable
 import app.mrm.phonix.lib.util.fullLabel
 import dagger.hilt.android.qualifiers.ActivityContext
 import dagger.hilt.android.scopes.ActivityScoped
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @ActivityScoped
 class DialogsInteractorImpl @Inject constructor(
     @ActivityContext context: Context,
-    private val sims: SimsInteractor,
     private val strings: StringsInteractor,
     private val prompts: PromptsInteractor,
     private val telecomManager: TelecomManager,
@@ -97,32 +90,6 @@ class DialogsInteractorImpl @Inject constructor(
             choices.indexOf(selectedChoice)
         ) {
             choiceCallback.invoke(objectsToStringMap[it]!!)
-        }
-    }
-
-    override fun askForColor(
-        colorsArrayRes: Int,
-        callback: (selectedColor: Int) -> Unit,
-        noColorOption: Boolean,
-        selectedColor: Int?
-    ) {
-//        ColorSheet().colorPicker(
-//            colors = activity.resources.getIntArray(R.array.accent_colors),
-//            listener = callback::invoke,
-//            noColorOption = true,
-//            selectedColor = selectedColor
-//        ).show(activity.supportFragmentManager)
-    }
-
-    override fun askForSim(callback: (SimAccount?) -> Boolean) {
-        CoroutineScope(Dispatchers.IO).launch {
-            askForChoice(
-                choices = sims.getSimAccounts(),
-                choiceCallback = callback::invoke,
-                choiceToString = SimAccount::label,
-                titleRes = R.string.hint_sim_account,
-                subtitleRes = R.string.explain_choose_sim_account
-            )
         }
     }
 

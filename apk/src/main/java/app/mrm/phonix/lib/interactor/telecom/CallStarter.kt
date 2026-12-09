@@ -30,15 +30,26 @@ class CallStarter @Inject constructor(
 ) {
     fun call(number: String) {
         if (PhoneNumberUtils.isUri(number)) {
-            telecomInteractor.callNumber(number)
+            placeCall(number)
             return
         }
 
         permissions.runWithPermissions(
             arrayOf(READ_PHONE_STATE, CALL_PHONE),
             grantedCallback = { callWithSimChoice(number) },
-            deniedCallback = { telecomInteractor.callNumber(number) }
+            // the SIM can't be chosen without READ_PHONE_STATE, but the call still can be placed
+            deniedCallback = { placeCall(number) }
         )
+    }
+
+    /** places the call, unless the app isn't allowed to (then nothing can be done here) */
+    private fun placeCall(number: String, simAccount: SimAccount? = null) {
+        if (!permissions.hasSelfPermission(CALL_PHONE)) return
+        try {
+            telecomInteractor.callNumber(number, simAccount)
+        } catch (e: SecurityException) {
+            // permission revoked in the meantime
+        }
     }
 
     private fun callWithSimChoice(number: String) {
@@ -58,7 +69,7 @@ class CallStarter @Inject constructor(
         }
 
         if (accounts.size < 2 || hasDefaultSim) {
-            telecomInteractor.callNumber(number)
+            placeCall(number)
             return
         }
 
@@ -75,7 +86,7 @@ class CallStarter @Inject constructor(
         fragment.setOnChoiceClickListener { choice ->
             val picked = accounts.getOrNull(choices.indexOf(choice))
             fragment.finish()
-            telecomInteractor.callNumber(number, picked)
+            placeCall(number, picked)
             true
         }
         prompts.showFragment(fragment)

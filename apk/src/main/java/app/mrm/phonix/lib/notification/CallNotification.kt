@@ -1,10 +1,11 @@
 package app.mrm.phonix.lib.notification
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.Service
 import android.app.Notification.CATEGORY_CALL
 import android.app.Notification.EXTRA_NOTIFICATION_ID
-import android.app.NotificationManager.IMPORTANCE_DEFAULT
+import android.app.NotificationManager.IMPORTANCE_LOW
 import android.app.NotificationManager.IMPORTANCE_HIGH
 import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_CANCEL_CURRENT
@@ -13,6 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.*
 import android.os.Build
+import android.os.PowerManager
 import android.telecom.Call.Details.CAPABILITY_MUTE
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationChannelCompat
@@ -45,6 +47,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Singleton
 
 @Singleton
@@ -53,6 +56,8 @@ class CallNotification @Inject constructor(
     private val calls: CallsInteractor,
     private val colors: ColorsInteractor,
     private val phones: PhonesInteractor,
+    private val powerManager: PowerManager,
+    private val keyguardManager: KeyguardManager,
     private val strings: StringsInteractor,
     @IoScope private val ioScope: CoroutineScope,
     private val callAudios: CallAudiosInteractor,
@@ -63,15 +68,32 @@ class CallNotification @Inject constructor(
 
     private var _call: Call? = null
 
+    /** bumped on every update and on detach, so a slow (outdated) update never gets posted */
+    private val _sequence = AtomicInteger(0)
+
+    @Volatile
+    private var _isAttached = false
+
     /** the pop-up is only used while a call is ringing and the user chose pop-up notifications */
     private val _isPopUp
         get() = _call?.isIncoming == true && preferences.incomingCallMode == IncomingCallMode.POP_UP
 
-    private val _channel
-        get() = if (_isPopUp) _channelIncoming else _channelImportanceLow
+    /**
+     * In full screen mode the call screen is started by the service. That is not allowed while the
+     * phone is locked or asleep, so then the notification has to carry a full screen intent.
+     */
+    private val _needsFullScreenIntent
+        get() = _call?.isIncoming == true &&
+                preferences.incomingCallMode == IncomingCallMode.FULL_SCREEN &&
+                (keyguardManager.isKeyguardLocked || !powerManager.isInteractive)
 
-    private val _channelImportanceLow by lazy {
-        NotificationChannelCompat.Builder(CHANNEL_ID_PRIORITY_LOW, IMPORTANCE_DEFAULT)
+    private val _channel
+        get() = if (_isPopUp || _needsFullScreenIntent) _channelIncoming else _channelOngoing
+
+    private val _channelOngoing by lazy {
+        // earlier versions used a channel with a default importance (it could make a sound)
+        notificationManager.deleteNotificationChannel(CHANNEL_ID_LEGACY_ONGOING)
+        NotificationChannelCompat.Builder(CHANNEL_ID_ONGOING_CALL, IMPORTANCE_LOW)
             .setName(strings.getString(R.string.call_notification_channel_name))
             .setDescription(strings.getString(R.string.call_notification_channel_description))
             .build()
@@ -197,6 +219,7 @@ class CallNotification @Inject constructor(
 
         val person = Person.Builder().setName(name).setImportant(true).build()
         val isPopUp = _isPopUp
+        val needsFullScreenIntent = _needsFullScreenIntent
         val isEnding = call.state in arrayOf(DISCONNECTED, DISCONNECTING)
 
         val builder = NotificationCompat.Builder(context, _channel.id)
@@ -218,7 +241,7 @@ class CallNotification @Inject constructor(
             builder.setStyle(
                 NotificationCompat.CallStyle.forIncomingCall(person, _hangupIntent, _answerIntent)
             )
-            if (isPopUp) {
+            if (isPopUp || needsFullScreenIntent) {
                 builder.setFullScreenIntent(_fullScreenPendingIntent, true)
             }
         } else if (!isEnding) {
@@ -239,12 +262,16 @@ class CallNotification @Inject constructor(
 
 
     fun attach() {
+        _isAttached = true
         calls.registerListener(this)
         callAudios.registerListener(this)
-        Thread.currentThread().setUncaughtExceptionHandler { _, _ -> detach() }
     }
 
+    @Synchronized
     fun detach() {
+        _isAttached = false
+        _sequence.incrementAndGet()
+        _call = null
         calls.unregisterListener(this)
         callAudios.unregisterListener(this)
         // the notification is the service's foreground notification: drop that state first
@@ -257,8 +284,11 @@ class CallNotification @Inject constructor(
     }
 
     fun show(call: Call) {
+        val sequence = _sequence.incrementAndGet()
         ioScope.launch {
-            buildNotification(call) { post(it) }
+            buildNotification(call) { notification ->
+                post(notification, sequence)
+            }
         }
     }
 
@@ -267,7 +297,10 @@ class CallNotification @Inject constructor(
      * intent), so the call service is moved to the foreground with this notification. The same
      * call is used to update it later.
      */
-    private fun post(notification: Notification) {
+    @Synchronized
+    private fun post(notification: Notification, sequence: Int) {
+        // the call ended, or a newer update is on its way
+        if (!_isAttached || sequence != _sequence.get()) return
         try {
             val service = CallService.sInstance
             if (service != null) {
@@ -292,7 +325,8 @@ class CallNotification @Inject constructor(
     companion object {
         const val ID = 420
         const val PRIORITY = NotificationCompat.PRIORITY_HIGH
-        const val CHANNEL_ID_PRIORITY_LOW = "cnc_priority_low"
+        const val CHANNEL_ID_ONGOING_CALL = "cnc_ongoing_call"
+        private const val CHANNEL_ID_LEGACY_ONGOING = "cnc_priority_low"
         const val CHANNEL_ID_INCOMING_CALL = "cnc_incoming_call"
     }
 }

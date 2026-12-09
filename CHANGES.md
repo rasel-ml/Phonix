@@ -1,0 +1,26 @@
+# Review fixes
+
+## Calls
+- One `Call` wrapper per telecom call (`Call.of`): stable ids, consistent equals/hashCode, no leaked callbacks. Conference calls (hold, merge, swap, hang up) now act on the right call.
+- Call direction on Android 8/9 works (outgoing calls open the call screen).
+- Call list keeps insertion order; main call falls back to the first call.
+- Notification: no stale update after the call ends, silent low-importance ongoing channel (new id `cnc_ongoing_call`), the main-thread exception handler is no longer replaced, and a full-screen intent is added in "full screen" mode when the phone is locked or asleep.
+- Call screen: timer is a lifecycle-bound coroutine (no leaked thread per call), listeners are unregistered, state re-attaches on `onStart`, proximity lock is renewed/released properly, no `!!` crashes on mute/speaker, caller photo no longer sticks between calls. RxJava removed.
+
+## Data and input
+- Call-log search uses query arguments (no SQL injection, `%`/`_` are literal).
+- `tel:+880...` keeps its `+`.
+- Placing a call without CALL_PHONE no longer crashes.
+- Permission requests use distinct codes; a dismissed dialog is no longer treated as granted.
+- Dialer: `singleTask` + `onNewIntent`, `CALL_BUTTON` handled, default-dialer prompt once per app start.
+- Block/unblock finishes before the menu closes; contacts without numbers aren't shown as blocked; delete-call-log asks the right question; caption no longer ends in a stray bullet.
+
+## Cleanup
+- Chooloo leftovers renamed (`PhonixTheme`, `preferences_base`, `menu_base`, `Phonix.*` styles); `ChoolooApp` merged into `PhonixApp`.
+- Removed dead code (`askForSim`, `askForColor`, `CallsInteractorImpl.instance`, unused injections), 23 unused strings and stale translation keys, unused storio/RxJava dependencies.
+
+## Build and CI
+- Optional release signing from environment, tests in both workflows, GitHub release on `v*` tags, ProGuard rules, `.gitignore`, unit tests for number parsing and the selection builder.
+
+## Not changed (needs a build/device)
+- AGP/Kotlin/targetSdk upgrades, translating the ~200 missing strings per language, localizing `TimeUtils` text, `app_source_url` still points to the original Koler repo.

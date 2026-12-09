@@ -2,7 +2,6 @@
     <string name="recents">Recentes</string>
     <string name="contacts">Contatos</string>
     <string name="conference">Conferência</string>
-    <string name="default_page">Padrão</string>
     <string name="settings">Configurações</string>
     <string name="theme_mode_dark">Escuro</string>
     <string name="theme_mode_light">Claro</string>
@@ -12,8 +11,6 @@
     <string name="number_copied_to_clipboard">O número foi copiado ao clipboard</string>
     <string name="action_answer">Atender</string>
     <string name="action_hangup">Desligar</string>
-    <string name="action_yes">Sim</string>
-    <string name="action_no">Não</string>
     <string name="action_show_history">Mostrar histórico</string>
     <string name="action_block_number">Bloquear número</string>
     <string name="action_unblock_number">Desbloquear número</string>
@@ -25,13 +22,9 @@
     <string name="hint_sim_account">Conta de SIM</string>
     <string name="hint_default_page">Página padrão</string>
     <string name="hint_animations">Mostrar animações</string>
-    <string name="hint_search_recents">Buscar em recentes</string>
-    <string name="hint_search_contacts">Buscar em contatos</string>
     <string name="hint_search_items">Buscar em contatos &amp; recentes</string>
     <string name="hint_dialpad_vibrate">Vibrar ao tocar no discador</string>
-    <string name="hint_should_ask_sim">Pergunte qual SIM usar antes de cada ligação</string>
     <string name="hint_dialpad_tones">Ativar tons de discagem</string>
-    <string name="hint_show_blocked">Mostrar opção de bloqueio/desbloqueio de números (requer discador padrão).</string>
     <string name="explain_is_on_hold">%s está em espera</string>
     <string name="explain_choose_theme_mode">Definir o tema no Phonix, reinicie app para efetuar a mudança</string>
     <string name="explain_choose_sim_account">Ligar via SIM diferente</string>
@@ -58,7 +51,6 @@
     <string name="call_status_disconnecting">A ligação está desconectando…</string>
     <string name="call_status_phone_account">Selecione conta de telefone</string>
     <string name="pref_title_animations">Animações</string>
-    <string name="pref_title_app_color">Destacar a cor</string>
     <string name="pref_title_theme_mode">Tipo de tema</string>
     <string name="pref_title_manage_blocked">Gerenciar números bloqueados</string>
     <string name="error_no_results">Nenhum resultado</string>
@@ -66,10 +58,8 @@
     <string name="error_no_results_contacts">Nenhum contato</string>
     <string name="error_no_results_phones">Nenhum número de telefone</string>
     <string name="error_not_default_dialer_blocked">Defina o Phonix como discador padrão para poder ver números bloqueados</string>
-    <string name="error_not_default_dialer_call">Defina o Phonix como discador padrão para fazer ligações</string>
     <string name="error_no_permissions_edit_call_log">Nenhuma permissão concedida para alterar o registro de ligações</string>
     <string name="error_no_permissions_make_call">Nenhuma permissão concedida para fazer ligação</string>
-    <string name="error_no_permissions_phones">Permissão exigida para ler os contatos</string>
     <string name="error_no_permissions_recents">Permissão exigida para ler o registro de ligações</string>
     <string name="error_no_permissions_contacts">Permissão exigida para ler os contatos</string>
     <string name="error_no_number_to_call">Nenhum número foi encontrado</string>
@@ -78,13 +68,11 @@
     <string name="error_cant_merge_call">Não pode unir ligações</string>
     <string name="error_couldnt_get_number_from_intent">Não foi possível encontrar o número</string>
     <string name="dialpad_0_letters">+</string>
-    <string name="dialpad_1_letters">Correio de voz</string>
     <string name="dialpad_star_letters" />
     <string name="dialpad_pound_letters" />
     <string name="content_description_menu_button">Botão de menu</string>
     <string name="content_description_answer_button">Botão de atender</string>
     <string name="content_description_reject_button">Botão de recusar</string>
-    <string name="content_description_call_actions_button">Opções de ligação</string>
     <string name="call_notification_channel_name">Notificação de ligação</string>
     <string name="call_notification_channel_description">Notificação da ligação ativa para facilitar uso mais confortável</string>
     <string name="audio_route_speaker">Alto-falante</string>
@@ -92,6 +80,5 @@
     <string name="audio_route_bluetooth">Bluetooth</string>
     <string name="audio_route_wired_headset">Fone de ouvido com fio</string>
     <string name="audio_route_wired_or_earpiece">Fone de ouvido ou por cabo</string>
-    <string name="content_description_favorite_star">Estrela de favorito</string>
     <string name="content_description_empty_list_icon">Ícone de lista vazia</string>
 </resources>

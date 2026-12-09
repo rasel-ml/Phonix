@@ -40,7 +40,7 @@ open class DialpadViewState @Inject constructor(
 
     open fun onTextPasted() {
         val item = clipboardManager.primaryClip?.getItemAt(0)
-        val text = item?.text.toString().replace(Regex("[^+#*0-9]"), "")
+        val text = item?.text?.toString().orEmpty().replace(Regex("[^+#*0-9]"), "")
         onTextChanged(text)
     }
 }

@@ -11,7 +11,6 @@ import app.mrm.phonix.lib.interactor.preferences.PreferencesInteractor
 import app.mrm.phonix.lib.interactor.preferences.PreferencesInteractor.Companion.IncomingCallMode
 import app.mrm.phonix.lib.data.model.Call
 import app.mrm.phonix.lib.notification.CallNotification
-import app.mrm.phonix.lib.data.repository.calls.CallsRepository
 import app.mrm.phonix.lib.ui.call.CallActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +25,6 @@ class CallService : InCallService() {
     val calls = _calls.asStateFlow()
 
     @Inject lateinit var callAudios: CallAudiosInteractor
-    @Inject lateinit var callsRepository: CallsRepository
     @Inject lateinit var callsInteractor: CallsInteractor
     @Inject lateinit var preferences: PreferencesInteractor
     @Inject lateinit var callNotification: CallNotification
@@ -40,12 +38,14 @@ class CallService : InCallService() {
 
     override fun onDestroy() {
         callNotification.detach()
+        if (sInstance === this) sInstance = null
         super.onDestroy()
     }
 
     override fun onCallAdded(telecomCall: android.telecom.Call) {
         super.onCallAdded(telecomCall)
-        val call = Call(telecomCall)
+        callNotification.attach() // no-op when already attached
+        val call = Call.of(telecomCall)
         addCall(call)
         callsInteractor.entryAddCall(call)
         if (!sIsActivityActive && (preferences.incomingCallMode == IncomingCallMode.FULL_SCREEN || call.isDirectionOutgoing)) {
@@ -56,14 +56,15 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(telecomCall: android.telecom.Call) {
         super.onCallRemoved(telecomCall)
-        removeCall(Call(telecomCall))
-        callsInteractor.getCallByTelecomCall(telecomCall)
-            ?.let(callsInteractor::entryRemoveCall)
+        val call = Call.of(telecomCall)
+        removeCall(call)
+        callsInteractor.entryRemoveCall(call)
+        Call.forget(telecomCall)
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState) {
         super.onCallAudioStateChanged(audioState)
-        callAudios.entryCallAudioStateChanged(callAudioState)
+        callAudios.entryCallAudioStateChanged(audioState)
     }
 
     /** opens the in-call screen (also used after answering from the notification) */

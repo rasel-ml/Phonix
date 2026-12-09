@@ -172,7 +172,7 @@ class ContactEditorActivity : BaseActivity<ContactEditorViewState>() {
 
         val caption = TextView(this).apply {
             setText(R.string.field_phonetic_title)
-            setTextAppearance(R.style.Chooloo_Text_Title_Small)
+            setTextAppearance(R.style.Phonix_Text_Title_Small)
             setTextColor(getAttrColor(R.attr.colorOnSurfaceVariant))
         }
         binding.editorNameMoreFields.addView(

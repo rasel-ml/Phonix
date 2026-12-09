@@ -53,8 +53,8 @@ class DialpadKey : LinearLayout {
         orientation = VERTICAL
         layoutParams = LayoutParams(WRAP_CONTENT, MATCH_PARENT)
         background = context.getSelectableItemBackgroundBorderlessDrawable()
-        char = context.obtainStyledAttributes(attrs, R.styleable.Chooloo_DialpadKey)
-            .getString(R.styleable.Chooloo_DialpadKey_digit)?.get(0) ?: '0'
+        char = context.obtainStyledAttributes(attrs, R.styleable.Phonix_DialpadKey)
+            .getString(R.styleable.Phonix_DialpadKey_digit)?.get(0) ?: '0'
 
         setPadding(context.getSizeInDp(7))
     }

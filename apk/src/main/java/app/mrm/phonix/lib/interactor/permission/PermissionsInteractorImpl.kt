@@ -8,19 +8,17 @@ import android.content.pm.PackageManager
 import android.telecom.TelecomManager
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
-import app.mrm.phonix.lib.di.module.IoDispatcher
 import app.mrm.phonix.lib.ui.permissions.DefaultDialerRequestActivity
 import app.mrm.phonix.lib.ui.permissions.PermissionRequestActivity
 import app.mrm.phonix.lib.ui.permissions.PermissionRequestActivity.Companion.PERMISSIONS_ARGUMENT_KEY
 import app.mrm.phonix.lib.ui.permissions.PermissionRequestActivity.Companion.PermissionResult
-import app.mrm.phonix.lib.ui.permissions.PermissionRequestActivity.Companion.PermissionState.GRANTED
 import app.mrm.phonix.lib.ui.permissions.PermissionRequestActivity.Companion.REQUEST_CODE_ARGUMENT_KEY
 import app.mrm.phonix.lib.util.baseobservable.BaseObservable
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
@@ -28,8 +26,7 @@ import kotlin.coroutines.resume
 @Singleton
 class PermissionsInteractorImpl @Inject constructor(
     private val telecomManager: TelecomManager,
-    @ApplicationContext private val context: Context,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher
+    @ApplicationContext private val context: Context
 ) :
     BaseObservable<PermissionsInteractor.Listener>(),
     PermissionsInteractor {
@@ -40,25 +37,24 @@ class PermissionsInteractorImpl @Inject constructor(
     private val _onPermissionsResultListeners =
         ConcurrentHashMap<Int, (List<PermissionResult>) -> Unit>(1)
 
-    private val _onDefaultDialerResultListeners = mutableListOf<(Boolean) -> Unit>()
-    private var _requestCode = 255
-        get() {
-            _requestCode = field--
-            return if (field < 0) 255 else field
-        }
+    private val _onDefaultDialerResultListeners = CopyOnWriteArrayList<(Boolean) -> Unit>()
+    private val _requestCodeCounter = AtomicInteger(0)
+
+    /** a different code for every request (1..255), so requests in flight don't mix up */
+    private fun nextRequestCode() = _requestCodeCounter.incrementAndGet() % 255 + 1
 
     override fun entryPermissionResult(
         responses: List<PermissionResult>,
         requestCode: Int
     ) {
-        _onPermissionsResultListeners[requestCode]?.invoke(responses)
-        _onPermissionsResultListeners.remove(requestCode)
+        _onPermissionsResultListeners.remove(requestCode)?.invoke(responses)
     }
 
 
     override fun entryDefaultDialerResult(granted: Boolean) {
-        _onDefaultDialerResultListeners.forEach { it.invoke(granted) }
+        val listeners = _onDefaultDialerResultListeners.toList()
         _onDefaultDialerResultListeners.clear()
+        listeners.forEach { it.invoke(granted) }
     }
 
     override fun hasSelfPermission(permission: String) =
@@ -82,30 +78,42 @@ class PermissionsInteractorImpl @Inject constructor(
         vararg permissions: String,
         callback: (List<PermissionResult>) -> Unit
     ) {
+        requestPermissions(permissions, callback)
+    }
+
+    /** @return the request code, which identifies the request until its result arrives */
+    private fun requestPermissions(
+        permissions: Array<out String>,
+        callback: (List<PermissionResult>) -> Unit
+    ): Int {
+        val requestCode = nextRequestCode()
+        // register before the screen opens, so the result can't arrive first
+        _onPermissionsResultListeners[requestCode] = callback
         val intent = Intent(context, PermissionRequestActivity::class.java)
             .putExtra(PERMISSIONS_ARGUMENT_KEY, permissions)
-            .putExtra(REQUEST_CODE_ARGUMENT_KEY, _requestCode)
+            .putExtra(REQUEST_CODE_ARGUMENT_KEY, requestCode)
             .addFlags(FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
-        _onPermissionsResultListeners[_requestCode] = callback
+        return requestCode
     }
+
+    /**
+     * An interrupted request (the dialog dismissed) comes back with no results at all, which must
+     * not count as granted, so the real state is checked.
+     */
+    private fun allGranted(permissions: Array<out String>) =
+        permissions.all(this::hasSelfPermission)
 
     override suspend fun checkPermissions(vararg permissions: String): Boolean =
-        withContext(ioDispatcher) {
-            suspendCancellableCoroutine { continuation ->
-                checkPermissions(*permissions) { results ->
-                    continuation.resume(results.all { it.state == GRANTED })
-                }
+        suspendCancellableCoroutine { continuation ->
+            val requestCode = requestPermissions(permissions) {
+                continuation.resume(allGranted(permissions))
             }
+            continuation.invokeOnCancellation { _onPermissionsResultListeners.remove(requestCode) }
         }
 
-    override suspend fun checkPermission(permission: String): Boolean = withContext(ioDispatcher) {
-        suspendCancellableCoroutine { continuation ->
-            checkPermissions(permission) { results ->
-                continuation.resume(results.all { it.state == GRANTED })
-            }
-        }
-    }
+    override suspend fun checkPermission(permission: String): Boolean =
+        checkPermissions(permission)
 
     override fun runWithPermissions(
         permissions: Array<String>,
@@ -116,7 +124,7 @@ class PermissionsInteractorImpl @Inject constructor(
             grantedCallback.invoke()
         } else {
             checkPermissions(*permissions) {
-                if (it.all { a -> a.state == GRANTED }) {
+                if (allGranted(permissions)) {
                     grantedCallback.invoke()
                 } else {
                     deniedCallback?.invoke()
@@ -127,7 +135,7 @@ class PermissionsInteractorImpl @Inject constructor(
 
     override fun runWithPermissions(vararg permissions: String, callback: (Boolean) -> Unit) {
         runWithPermissions(
-            permissions as Array<String>,
+            arrayOf(*permissions),
             { callback.invoke(true) },
             { callback.invoke(false) }
         )

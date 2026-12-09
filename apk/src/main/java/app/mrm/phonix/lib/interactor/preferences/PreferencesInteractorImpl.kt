@@ -83,6 +83,6 @@ class PreferencesInteractorImpl @Inject constructor(
         }
 
     override fun setDefaultValues() {
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_chooloo, false)
+        PreferenceManager.setDefaultValues(context, R.xml.preferences_base, false)
     }
 }

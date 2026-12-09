@@ -5,10 +5,10 @@ import app.mrm.phonix.R
 import app.mrm.phonix.lib.ui.recents.RecentsViewState
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import app.mrm.phonix.lib.ui.settings.SettingsFragment as ChoolooSettingsFragment
+import app.mrm.phonix.lib.ui.settings.SettingsFragment as BaseSettingsFragment
 
 @AndroidEntryPoint
-class SettingsFragment @Inject constructor() : ChoolooSettingsFragment() {
+class SettingsFragment @Inject constructor() : BaseSettingsFragment() {
     override val viewState: SettingsViewState by activityViewModels()
     private val recentsViewState: RecentsViewState by activityViewModels()
 

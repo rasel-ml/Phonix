@@ -72,11 +72,10 @@ class RecentViewState @Inject constructor(
                     _typeColor.value = recents.getCallTypeColorRes(it)
                 }
 
-                _caption.value = "${it?.relativeTime ?: ""} • ${
-                    if ((it?.duration ?: -1) > 0L) "${
-                        getElapsedTimeString(it?.duration!!)
-                    } •" else ""
-                }"
+                _caption.value = listOfNotNull(
+                    it?.relativeTime,
+                    it?.duration?.takeIf { d -> d > 0L }?.let(::getElapsedTimeString)
+                ).joinToString(" • ")
 
                 phones.lookupAccount(it?.number).also { phoneLookupAccount ->
                     phoneLookupAccount?.photoUri?.let { pu -> _imageUri.value = Uri.parse(pu) }

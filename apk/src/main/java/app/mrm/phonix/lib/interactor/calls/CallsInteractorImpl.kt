@@ -23,6 +23,7 @@ class CallsInteractorImpl @Inject constructor() :
                     ?: _callList.getFirstState(INCOMING)
                     ?: _callList.getFirstState(ACTIVE)
                     ?: _callList.getFirstState(HOLDING)
+                    ?: _callList.calls.firstOrNull()
             }
             return mainCall?.parentCall ?: mainCall
         }
@@ -93,12 +94,14 @@ class CallsInteractorImpl @Inject constructor() :
     }
 
 
+    @Synchronized
     override fun entryAddCall(call: Call) {
         _callList.update(call)
         call.registerListener(this)
         onCallChanged(call)
     }
 
+    @Synchronized
     override fun entryRemoveCall(call: Call) {
         _callList.remove(call)
         call.unregisterListener(this)
@@ -110,8 +113,4 @@ class CallsInteractorImpl @Inject constructor() :
         }
     }
 
-
-    companion object {
-        val instance by lazy { CallsInteractorImpl() }
-    }
 }

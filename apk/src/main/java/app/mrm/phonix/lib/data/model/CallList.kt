@@ -3,13 +3,13 @@ package app.mrm.phonix.lib.data.model
 import java.util.*
 
 class CallList {
-    private var _callsById: HashMap<String, Call> = HashMap()
+    private val _callsById: LinkedHashMap<String, Call> = LinkedHashMap()
 
     val size: Int
-        get() = _callsById.size
+        @Synchronized get() = _callsById.size
 
     val calls: List<Call>
-        get() = ArrayList(_callsById.values)
+        @Synchronized get() = ArrayList(_callsById.values)
 
     val conferenceCalls
         get() = calls.filter(Call::isConference)
@@ -28,15 +28,16 @@ class CallList {
         get() = calls.filter(Call::isConferenceParent)
 
 
+    @Synchronized
     operator fun get(callId: String) =
         _callsById[callId]
 
+    @Synchronized
     operator fun contains(call: Call) =
         _callsById.containsKey(call.id)
 
 
-    fun getIndex(index: Int): Call? =
-        ArrayList(_callsById.values)[index]
+    fun getIndex(index: Int): Call? = calls.getOrNull(index)
 
     fun hasState(state: Call.State) =
         calls.any { call -> call.state == state }
@@ -66,18 +67,12 @@ class CallList {
      * Try to remove a given call from hash map values
      *
      *
-     * If no call exist with the same id, try to remove by telecom call
-     * In case of onCallRemoved entry, a call that's already exists will be created with a new id
-     *
+     * Calls are matched by their telecom call.
      *
      * @param call Phonix call item to remove
      */
     @Synchronized
     fun remove(call: Call) {
-        if (_callsById.containsKey(call.id)) {
-            _callsById.remove(call.id)
-        } else {
-            calls.filter { c -> c == call }.forEach(_callsById.values::remove)
-        }
+        _callsById.values.removeAll { it == call }
     }
 }

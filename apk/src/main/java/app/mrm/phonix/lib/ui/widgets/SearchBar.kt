@@ -61,7 +61,7 @@ class SearchBar : TextInputLayout {
             })
 
             setPadding(spacing, 0, spacingSmall, 0)
-            setTextAppearance(R.style.Chooloo_Text_Title_Small)
+            setTextAppearance(R.style.Phonix_Text_Title_Small)
             setHintTextColor(ColorStateList.valueOf(colorForeground))
 
             addTextChangedListener(

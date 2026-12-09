@@ -12,7 +12,7 @@
         android:layout_marginStart="@dimen/default_spacing"
         android:layout_marginTop="@dimen/default_spacing_small"
         android:layout_marginEnd="@dimen/default_spacing"
-        android:textAppearance="@style/Chooloo.Text.Headline"
+        android:textAppearance="@style/Phonix.Text.Headline"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -25,7 +25,7 @@
         android:layout_marginStart="1dp"
         android:layout_marginTop="@dimen/default_spacing_small"
         android:layout_marginEnd="@dimen/default_spacing"
-        android:textAppearance="@style/Chooloo.Text.Body"
+        android:textAppearance="@style/Phonix.Text.Body"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@id/prompt_title"
         app:layout_constraintTop_toBottomOf="@id/prompt_title"
@@ -33,7 +33,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/prompt_button_no"
-        style="@style/Chooloo.Button.Secondary.Icon"
+        style="@style/Phonix.Button.Secondary.Icon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/default_spacing_big"
@@ -46,7 +46,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/prompt_button_yes"
-        style="@style/Chooloo.Button.Secondary.Icon"
+        style="@style/Phonix.Button.Secondary.Icon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/default_spacing_big"

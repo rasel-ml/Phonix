@@ -17,8 +17,25 @@ android {
         versionName "1.7.0"
     }
 
+    // Release signing comes from the environment (CI secrets or a local keystore). Without it the
+    // release build is left unsigned, which can't be installed on a device.
+    signingConfigs {
+        release {
+            def storePath = System.getenv("PHONIX_KEYSTORE_FILE")
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword System.getenv("PHONIX_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("PHONIX_KEY_ALIAS")
+                keyPassword System.getenv("PHONIX_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (System.getenv("PHONIX_KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -58,8 +75,6 @@ dependencies {
     implementation "com.google.android.material:material:1.6.0"
 
     // async
-    implementation "io.reactivex.rxjava2:rxjava:2.1.16"
-    implementation "io.reactivex.rxjava2:rxandroid:2.0.1"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4"
 
@@ -68,5 +83,6 @@ dependencies {
     implementation "io.github.l4digital:fastscroll:2.0.1"
     implementation "com.github.abdularis:circularimageview:1.5"
     implementation "com.daimajia.androidanimations:library:2.4@aar"
-    implementation "com.pushtorefresh.storio3:content-resolver:3.0.0"
+
+    testImplementation "junit:junit:4.13.2"
 }

@@ -29,13 +29,13 @@ class IconButton : ImageButton {
     constructor(
         context: Context,
         attrs: AttributeSet? = null,
-        defStyleRes: Int = R.style.Chooloo_Button_Secondary
+        defStyleRes: Int = R.style.Phonix_Button_Secondary
     ) : super(context, attrs, defStyleRes) {
         var isActivated = false
-        context.obtainStyledAttributes(attrs, R.styleable.Chooloo_IconButton, 0, defStyleRes).also {
-            val iconRes = it.getResourceId(R.styleable.Chooloo_IconButton_icon, NO_ID)
-            val checkedIconRes = it.getResourceId(R.styleable.Chooloo_IconButton_checkedIcon, NO_ID)
-            isActivated = it.getBoolean(R.styleable.Chooloo_IconButton_activated, false)
+        context.obtainStyledAttributes(attrs, R.styleable.Phonix_IconButton, 0, defStyleRes).also {
+            val iconRes = it.getResourceId(R.styleable.Phonix_IconButton_icon, NO_ID)
+            val checkedIconRes = it.getResourceId(R.styleable.Phonix_IconButton_checkedIcon, NO_ID)
+            isActivated = it.getBoolean(R.styleable.Phonix_IconButton_activated, false)
 
             _iconDefault = if (iconRes == NO_ID) null else iconRes
             _iconChecked = if (checkedIconRes == NO_ID) null else checkedIconRes

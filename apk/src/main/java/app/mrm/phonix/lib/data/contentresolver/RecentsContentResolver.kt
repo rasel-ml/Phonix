@@ -21,7 +21,6 @@ class RecentsContentResolver(
     override val uri: Uri = CallLog.Calls.CONTENT_URI
     override val filterUri: Uri? = null
     override val sortOrder: String = "${CallLog.Calls.DATE} DESC"
-    override val selectionArgs: Array<String>? = null
     override val projection: Array<String> = arrayOf(
         CallLog.Calls._ID,
         CallLog.Calls.NUMBER,
@@ -34,12 +33,26 @@ class RecentsContentResolver(
         CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME
     )
 
-    override val selection: String
+    private val selectionBuilder: SelectionBuilder
         get() {
-            val selection = SelectionBuilder().addSelection(CallLog.Calls._ID, recentId)
-            filter?.let { selection.addString("(${CallLog.Calls.CACHED_NAME} LIKE '%$filter%' OR ${CallLog.Calls.NUMBER} LIKE '%$filter%')") }
-            return selection.build()
+            val builder = SelectionBuilder().addSelection(CallLog.Calls._ID, recentId)
+            filter?.takeIf { it.isNotEmpty() }?.let {
+                val like = "%${escapeLike(it)}%"
+                builder.addArgument(
+                    "(${CallLog.Calls.CACHED_NAME} LIKE ? ESCAPE '\\' OR ${CallLog.Calls.NUMBER} LIKE ? ESCAPE '\\')",
+                    like, like
+                )
+            }
+            return builder
         }
+
+    override val selection: String get() = selectionBuilder.build()
+
+    override val selectionArgs: Array<String>? get() = selectionBuilder.args
+
+    /** `%` and `_` typed by the user are plain characters, not wildcards */
+    private fun escapeLike(text: String) =
+        text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
     @SuppressLint("Range")

@@ -23,7 +23,7 @@
             android:layout_marginEnd="@dimen/default_spacing"
             android:maxLines="2"
             android:textAlignment="textStart"
-            android:textAppearance="@style/Chooloo.Text.Headline"
+            android:textAppearance="@style/Phonix.Text.Headline"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toTopOf="@id/recent_caption"
             app:layout_constraintEnd_toStartOf="@id/recent_contact_image"
@@ -38,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/default_spacing_small"
-            android:textAppearance="@style/Chooloo.Text.Body"
+            android:textAppearance="@style/Phonix.Text.Body"
             app:layout_constraintStart_toStartOf="@id/recent_text_name"
             app:layout_constraintTop_toBottomOf="@id/recent_text_name"
             app:layout_constraintVertical_chainStyle="packed"
@@ -54,7 +54,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/Chooloo.Image.Profile"
+            app:shapeAppearanceOverlay="@style/Phonix.Image.Profile"
             tools:visibility="visible" />
 
         <com.google.android.material.imageview.ShapeableImageView

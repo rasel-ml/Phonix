@@ -9,5 +9,5 @@
     android:clickable="true"
     android:focusable="true"
     android:padding="@dimen/default_spacing"
-    android:textAppearance="@style/Chooloo.Text.Title"
+    android:textAppearance="@style/Phonix.Text.Title"
     android:textColor="?colorOnSurfaceVariant" />

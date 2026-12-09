@@ -5,7 +5,6 @@ import android.database.ContentObserver
 import android.database.Cursor
 import android.net.Uri
 import app.mrm.phonix.lib.di.module.IoDispatcher
-import com.pushtorefresh.storio3.contentresolver.queries.Query
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
@@ -18,15 +17,6 @@ abstract class BaseContentResolver<ItemType>(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) {
     private var _filter: String? = null
-
-    private val _query: Query
-        get() = Query.builder()
-            .uri(finalUri)
-            .columns(*projection)
-            .whereArgs(*(selectionArgs ?: arrayOf()))
-            .where(if (selection == "") null else selection)
-            .sortOrder(if (sortOrder == "") null else sortOrder)
-            .build()
 
     val finalUri: Uri
         get() = if (filterUri != null && _filter?.isNotEmpty() == true) {

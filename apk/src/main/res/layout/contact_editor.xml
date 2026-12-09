@@ -21,7 +21,7 @@
 
         <app.mrm.phonix.lib.ui.widgets.IconButton
             android:id="@+id/editor_close"
-            style="@style/Chooloo.Button.Secondary.Icon"
+            style="@style/Phonix.Button.Secondary.Icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/editor_close"
@@ -34,13 +34,13 @@
             android:layout_marginStart="@dimen/default_spacing_medium"
             android:layout_weight="1"
             android:maxLines="1"
-            android:textAppearance="@style/Chooloo.Text.Headline"
+            android:textAppearance="@style/Phonix.Text.Headline"
             android:textSize="@dimen/headline_4"
             tools:text="New contact" />
 
         <app.mrm.phonix.lib.ui.widgets.IconButton
             android:id="@+id/editor_delete"
-            style="@style/Chooloo.Button.Secondary.Icon"
+            style="@style/Phonix.Button.Secondary.Icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/default_spacing_small"
@@ -50,7 +50,7 @@
 
         <app.mrm.phonix.lib.ui.widgets.IconButton
             android:id="@+id/editor_star"
-            style="@style/Chooloo.Button.Secondary.Icon"
+            style="@style/Phonix.Button.Secondary.Icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/default_spacing_small"
@@ -60,7 +60,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/editor_save"
-            style="@style/Chooloo.Button.Save"
+            style="@style/Phonix.Button.Save"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/editor_save" />
@@ -98,12 +98,12 @@
                     android:padding="32dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/person"
-                    app:shapeAppearanceOverlay="@style/Chooloo.Image.Profile"
+                    app:shapeAppearanceOverlay="@style/Phonix.Image.Profile"
                     app:tint="?colorOnSurfaceVariant" />
 
                 <app.mrm.phonix.lib.ui.widgets.IconButton
                     android:id="@+id/editor_photo_edit"
-                    style="@style/Chooloo.Button.Secondary.Icon"
+                    style="@style/Phonix.Button.Secondary.Icon"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_gravity="bottom|end"
@@ -117,7 +117,7 @@
             <!-- account (new contacts only) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/editor_account"
-                style="@style/Chooloo.Button.Add"
+                style="@style/Phonix.Button.Add"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
@@ -143,7 +143,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/editor_name_more_toggle"
-                style="@style/Chooloo.Button.Add"
+                style="@style/Phonix.Button.Add"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/editor_more_name_fields" />
@@ -163,7 +163,7 @@
                 android:layout_marginTop="@dimen/default_spacing_big"
                 android:layout_marginBottom="@dimen/default_spacing_small_plus"
                 android:text="@string/editor_more_fields"
-                android:textAppearance="@style/Chooloo.Text.Title" />
+                android:textAppearance="@style/Phonix.Text.Title" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/editor_more_chips"

@@ -224,6 +224,12 @@ class CallActivity : BaseActivity<CallViewState>() {
         dialpadViewState.char.observe(this@CallActivity, viewState::onCharKey)
     }
 
+    override fun onStart() {
+        super.onStart()
+        // detach() runs in onStop; attaching is idempotent, so this also covers the first start
+        viewState.attach()
+    }
+
     /** the caller's name, with their number in smaller text on the line below */
     private fun renderCallerName() {
         val name = callName.orEmpty()

@@ -15,7 +15,7 @@ class MenuItemHolder(binding: ListItemBinding) : ListItemHolder(binding) {
             ColorStateList.valueOf(context.getAttrColor(R.attr.colorOnSurface))
         binding.listItemTitle.typeface =
             ResourcesCompat.getFont(context, R.font.google_sans_regular)
-        binding.listItemTitle.setTextAppearance(R.style.Chooloo_Text_Title)
+        binding.listItemTitle.setTextAppearance(R.style.Phonix_Text_Title)
         binding.listItemImage.layoutParams =
             ConstraintLayout.LayoutParams(binding.listItemImage.layoutParams as ConstraintLayout.LayoutParams)
                 .apply {

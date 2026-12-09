@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--region styleables-->
-    <declare-styleable name="Chooloo">
+    <declare-styleable name="Phonix">
         <attr name="colorBackgroundVariant" format="color" />
         <attr name="colorOnBackgroundVariant" format="color" />
     </declare-styleable>
 
-    <declare-styleable name="Chooloo.DialpadKey">
+    <declare-styleable name="Phonix.DialpadKey">
         <attr name="digit" format="string" />
     </declare-styleable>
 
-    <declare-styleable name="Chooloo.IconButton">
+    <declare-styleable name="Phonix.IconButton">
         <attr name="icon" format="reference" />
         <attr name="activated" format="boolean" />
         <attr name="checkedIcon" format="reference" />
@@ -20,7 +20,7 @@
         <attr name="activatedText" format="string" />
     </declare-styleable>
 
-    <declare-styleable name="Chooloo.Tabs">
+    <declare-styleable name="Phonix.Tabs">
         <attr name="textSize" format="dimension" />
     </declare-styleable>
     <!--endregion-->

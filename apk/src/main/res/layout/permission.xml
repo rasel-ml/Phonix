@@ -21,7 +21,7 @@
 
     <TextView
         android:id="@+id/no_permission_text"
-        style="@style/Chooloo.Text.Title"
+        style="@style/Phonix.Text.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toTopOf="@id/no_permission_button"
@@ -33,7 +33,7 @@
 
     <Button
         android:id="@+id/no_permission_button"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Phonix.Button.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/default_spacing_small"

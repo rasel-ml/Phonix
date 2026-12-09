@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="ChoolooTheme" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="PhonixTheme" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:fontFamily">@font/google_sans_medium</item>
 
         <item name="elevationOverlayEnabled">false</item>
-        <item name="bottomSheetDialogTheme">@style/Chooloo.BottomSheet</item>
-        <item name="materialAlertDialogTheme">@style/Chooloo.AlertDialog</item>
+        <item name="bottomSheetDialogTheme">@style/Phonix.BottomSheet</item>
+        <item name="materialAlertDialogTheme">@style/Phonix.AlertDialog</item>
 
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>

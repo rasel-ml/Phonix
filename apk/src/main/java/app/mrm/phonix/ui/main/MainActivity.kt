@@ -17,7 +17,7 @@ import app.mrm.phonix.databinding.MainBinding
 import app.mrm.phonix.di.factory.fragment.FragmentFactory
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import app.mrm.phonix.lib.di.factory.fragment.FragmentFactory as ChoolooFragmentFactory
+import app.mrm.phonix.lib.di.factory.fragment.FragmentFactory as LibFragmentFactory
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity<MainViewState>() {
@@ -37,13 +37,13 @@ class MainActivity : BaseActivity<MainViewState>() {
             }
         }
     }
-    private val _recentsFragment by lazy { choolooFragmentFactory.getRecentsFragment() }
-    private val _contactsFragment by lazy { choolooFragmentFactory.getContactsFragment() }
+    private val _recentsFragment by lazy { libFragmentFactory.getRecentsFragment() }
+    private val _contactsFragment by lazy { libFragmentFactory.getContactsFragment() }
 
     @Inject lateinit var prompts: PromptsInteractor
     @Inject lateinit var screens: ScreensInteractor
     @Inject lateinit var fragmentFactory: FragmentFactory
-    @Inject lateinit var choolooFragmentFactory: ChoolooFragmentFactory
+    @Inject lateinit var libFragmentFactory: LibFragmentFactory
 
 
     override fun onSetup() {
@@ -106,14 +106,25 @@ class MainActivity : BaseActivity<MainViewState>() {
 
             showDialerEvent.observe(this@MainActivity) { ev ->
                 ev.ifNew?.let {
-                    prompts.showFragment(choolooFragmentFactory.getDialerFragment())
+                    prompts.showFragment(libFragmentFactory.getDialerFragment())
                     _dialerViewState.onTextChanged(it)
                 }
             }
         }
 
-        if (intent.action in arrayOf(Intent.ACTION_DIAL, Intent.ACTION_VIEW)) {
-            viewState.onViewIntent(intent)
+        handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        when (intent?.action) {
+            Intent.ACTION_DIAL, Intent.ACTION_VIEW -> viewState.onViewIntent(intent)
+            Intent.ACTION_CALL_BUTTON -> viewState.onDialpadFabClick()
         }
     }
 

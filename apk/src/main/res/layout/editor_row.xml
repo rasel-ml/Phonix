@@ -26,7 +26,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/editor_row_type"
-                style="@style/Chooloo.Button.Type"
+                style="@style/Phonix.Button.Type"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
 
@@ -42,7 +42,7 @@
 
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/editor_row_remove"
-        style="@style/Chooloo.Button.Secondary.Icon"
+        style="@style/Phonix.Button.Secondary.Icon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/default_spacing_small_plus"

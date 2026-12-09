@@ -65,9 +65,10 @@ class RecentMenuViewState @Inject constructor(
                     } else {
                         blocked.unblockNumber(it)
                     }
+                    _isBlocked.value = isBlock
+                    // close the menu only once the change is made
+                    onFinish()
                 }
-                _isBlocked.value = isBlock
-                onFinish()
             }
         }
     }

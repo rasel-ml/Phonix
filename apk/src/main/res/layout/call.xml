@@ -31,7 +31,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/default_spacing"
-        android:textAppearance="@style/Chooloo.Text.Caption"
+        android:textAppearance="@style/Phonix.Text.Caption"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -44,7 +44,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:textAppearance="@style/Chooloo.Text.Title.Small"
+        android:textAppearance="@style/Phonix.Text.Title.Small"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/call_time_text"
@@ -55,14 +55,14 @@
         android:id="@+id/call_image"
         android:layout_width="@dimen/image_size_big"
         android:layout_height="@dimen/image_size_big"
-        app:shapeAppearanceOverlay="@style/Chooloo.Image.Profile"
+        app:shapeAppearanceOverlay="@style/Phonix.Image.Profile"
         tools:src="@drawable/person"
         tools:visibility="visible" />
 
     <!-- caller name -->
     <TextView
         android:id="@+id/call_name_text"
-        style="@style/Chooloo.Text.Headline"
+        style="@style/Phonix.Text.Headline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/default_spacing_big"
@@ -93,7 +93,7 @@
     <!-- answer button -->
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/call_answer_button"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Phonix.Button.Primary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:backgroundTint="@color/positive"
@@ -105,7 +105,7 @@
     <!-- hangup button -->
     <app.mrm.phonix.lib.ui.widgets.IconButton
         android:id="@+id/call_reject_button"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Phonix.Button.Primary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:backgroundTint="@color/negative"

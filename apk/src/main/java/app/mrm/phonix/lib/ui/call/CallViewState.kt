@@ -38,12 +38,10 @@ import app.mrm.phonix.lib.util.LiveEvent
 import app.mrm.phonix.lib.util.MutableDataLiveEvent
 import app.mrm.phonix.lib.util.MutableLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.CompositeDisposable
-import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -53,7 +51,6 @@ class CallViewState @Inject constructor(
     private val colors: ColorsInteractor,
     private val phones: PhonesInteractor,
     private val strings: StringsInteractor,
-    private val disposables: CompositeDisposable,
     private val callAudios: CallAudiosInteractor,
     private val proximities: ProximitiesInteractor,
 ) :
@@ -121,37 +118,56 @@ class CallViewState @Inject constructor(
         _selectPhoneSuggestionEvent as DataLiveEvent<List<PhoneAccountSuggestion>>
 
     private var _currentCallId: String? = null
+    private var _timerJob: Job? = null
+    private var _isAttached = false
 
 
+    /** safe to call again: the activity attaches whenever it becomes visible */
     override fun attach() {
-        disposables.add(Observable.interval(1, TimeUnit.SECONDS)
-            .subscribeOn(Schedulers.newThread())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { displayCallTime() })
+        if (_isAttached) return
+        _isAttached = true
 
-        CallService.sIsActivityActive = true
-
-        proximities.acquire()
-        calls.registerListener(this@CallViewState)
-        callAudios.registerListener(this@CallViewState)
-        calls.mainCall?.let {
-            onCallChanged(it)
-            onMainCallChanged(it)
-            callAudios.isMuted?.let(this@CallViewState::onMuteChanged)
-            callAudios.audioRoute?.let(this@CallViewState::onAudioRouteChanged)
+        val mainCall = calls.mainCall
+        if (mainCall == null) {
+            // the call is already over (e.g. the screen was opened from an old notification)
+            _isAttached = false
+            onFinish()
+            return
         }
 
-        _isManageEnabled.value = false
+        CallService.sIsActivityActive = true
+        proximities.acquire()
 
-//        // text code
-//        _uiState.value = UIState.INCOMING
-//        _elapsedTime.value = 1L
-//        _stateText.value = strings.getString(R.string.call_status_connecting)
+        _timerJob = viewModelScope.launch {
+            while (isActive) {
+                displayCallTime()
+                delay(TIMER_TICK_MILLIS)
+            }
+        }
+
+        calls.registerListener(this@CallViewState)
+        callAudios.registerListener(this@CallViewState)
+
+        onCallChanged(mainCall)
+        onMainCallChanged(mainCall)
+        callAudios.isMuted?.let(this@CallViewState::onMuteChanged)
+        callAudios.audioRoute?.let(this@CallViewState::onAudioRouteChanged)
     }
 
     override fun detach() {
+        if (!_isAttached) return
+        _isAttached = false
+        _timerJob?.cancel()
+        _timerJob = null
+        calls.unregisterListener(this)
+        callAudios.unregisterListener(this)
         proximities.release()
         CallService.sIsActivityActive = false
+    }
+
+    override fun onCleared() {
+        detach()
+        super.onCleared()
     }
 
     fun onAnswerClick() {
@@ -167,7 +183,6 @@ class CallViewState @Inject constructor(
             _currentCallId?.let(calls::swapCall)
         } catch (e: CantSwapCallException) {
             onError(R.string.error_cant_swap_calls)
-            e.printStackTrace()
         }
     }
 
@@ -176,12 +191,11 @@ class CallViewState @Inject constructor(
             _currentCallId?.let(calls::toggleHold)
         } catch (e: CantHoldCallException) {
             onError(R.string.error_cant_hold_call)
-            e.printStackTrace()
         }
     }
 
     override fun onMuteClick() {
-        callAudios.isMuted = !isMuteActivated.value!!
+        callAudios.isMuted = isMuteActivated.value != true
     }
 
     override fun onMergeClick() {
@@ -189,7 +203,6 @@ class CallViewState @Inject constructor(
             _currentCallId?.let(calls::mergeCall)
         } catch (e: CantMergeCallException) {
             onError(R.string.error_cant_merge_call)
-            e.printStackTrace()
         }
     }
 
@@ -206,7 +219,7 @@ class CallViewState @Inject constructor(
             if (supportedAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
                 _askForRouteEvent.call()
             } else {
-                isSpeakerOn = !isSpeakerActivated.value!!
+                isSpeakerOn = isSpeakerActivated.value != true
             }
         }
     }
@@ -239,21 +252,18 @@ class CallViewState @Inject constructor(
     override fun onMainCallChanged(call: Call) {
         _currentCallId = call.id
 
-        if (call.isEnterprise) {
-            _imageRes.value = R.drawable.corporate_fare
-        }
-
-        if (call.isIncoming) {
-            _uiState.value = UIState.INCOMING
-        }
+        _imageRes.value = if (call.isEnterprise) R.drawable.corporate_fare else R.drawable.person
 
         if (call.isConference) {
+            _imageURI.value = null
             _name.value = strings.getString(R.string.conference)
             _number.value = null
         } else {
             viewModelScope.launch {
                 val account = phones.lookupAccount(call.number)
-                account?.photoUri?.let { _imageURI.value = Uri.parse(it) }
+                // the main call may have changed while the contact was being looked up
+                if (_currentCallId != call.id) return@launch
+                _imageURI.value = account?.photoUri?.let(Uri::parse)
                 _name.value = account?.displayString ?: call.number
                 // the number goes under the name; when there is no name the number is the name
                 _number.value = if (account?.name != null) call.number else null
@@ -321,6 +331,10 @@ class CallViewState @Inject constructor(
 
     fun onPhoneAccountHandleSelected(phoneAccountHandle: PhoneAccountHandle) {
         calls.mainCall?.selectPhoneAccount(phoneAccountHandle)
+    }
+
+    private companion object {
+        const val TIMER_TICK_MILLIS = 1000L
     }
 
     enum class UIState {

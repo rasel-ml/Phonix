@@ -24,7 +24,7 @@ open class SettingsViewState @Inject constructor(
     protected val preferences: PreferencesInteractor
 ) :
     BaseMenuViewState() {
-    override val menuResList = listOf(R.menu.menu_chooloo)
+    override val menuResList = listOf(R.menu.menu_base)
 
     private val _askForThemeModeEvent = MutableLiveEvent()
     private val _askForAnimationsEvent = MutableDataLiveEvent<Boolean>()
@@ -40,8 +40,8 @@ open class SettingsViewState @Inject constructor(
 
     override fun onMenuItemClick(itemId: Int) {
         when (itemId) {
-            R.id.menu_chooloo_theme_mode -> _askForThemeModeEvent.call()
-            R.id.menu_chooloo_animations -> _askForAnimationsEvent.call(preferences.isAnimations)
+            R.id.menu_base_theme_mode -> _askForThemeModeEvent.call()
+            R.id.menu_base_animations -> _askForAnimationsEvent.call(preferences.isAnimations)
             else -> super.onMenuItemClick(itemId)
         }
     }

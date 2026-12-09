@@ -36,7 +36,7 @@ class RecentMenuFragment @Inject constructor() : BaseMenuFragment() {
 
             confirmDeleteEvent.observe(this@RecentMenuFragment) {
                 it.ifNew?.let {
-                    dialogs.askForValidation(R.string.explain_delete_contact) { bl ->
+                    dialogs.askForValidation(R.string.explain_delete_recent) { bl ->
                         if (bl) viewState.onDelete()
                     }
                 }

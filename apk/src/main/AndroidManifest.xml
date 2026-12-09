@@ -23,13 +23,14 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/ChoolooTheme"
+        android:theme="@style/PhonixTheme"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
 
         <activity
             android:name=".ui.main.MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
+            android:launchMode="singleTask"
             android:screenOrientation="unspecified">
 
             <intent-filter>
@@ -38,6 +39,10 @@
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.CALL_BUTTON" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
@@ -68,8 +73,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="true"
-            android:screenOrientation="unspecified"
-            android:showOnLockScreen="true" />
+            android:screenOrientation="unspecified" />
         <activity
             android:name=".lib.ui.permissions.PermissionRequestActivity"
             android:screenOrientation="unspecified" />

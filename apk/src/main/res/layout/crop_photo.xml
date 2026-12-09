@@ -19,7 +19,7 @@
 
         <app.mrm.phonix.lib.ui.widgets.IconButton
             android:id="@+id/crop_close"
-            style="@style/Chooloo.Button.Secondary.Icon"
+            style="@style/Phonix.Button.Secondary.Icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/editor_close"
@@ -32,12 +32,12 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="@string/editor_crop_title"
-            android:textAppearance="@style/Chooloo.Text.Headline"
+            android:textAppearance="@style/Phonix.Text.Headline"
             android:textSize="@dimen/headline_4" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/crop_done"
-            style="@style/Chooloo.Button.Save"
+            style="@style/Phonix.Button.Save"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/editor_crop_done" />
@@ -55,5 +55,5 @@
         android:gravity="center"
         android:padding="@dimen/default_spacing"
         android:text="@string/editor_crop_hint"
-        android:textAppearance="@style/Chooloo.Text.Caption" />
+        android:textAppearance="@style/Phonix.Text.Caption" />
 </LinearLayout>

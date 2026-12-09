@@ -9,7 +9,7 @@
     <TextView
         android:id="@+id/menu_title"
         android:layout_width="wrap_content"
-        android:textAppearance="@style/Chooloo.Text.Headline"
+        android:textAppearance="@style/Phonix.Text.Headline"
         android:layout_height="wrap_content"
         android:visibility="gone"
         android:layout_marginStart="@dimen/default_spacing"
@@ -21,7 +21,7 @@
 
     <TextView
         android:id="@+id/menu_subtitle"
-        android:textAppearance="@style/Chooloo.Text.Body"
+        android:textAppearance="@style/Phonix.Text.Body"
         android:visibility="gone"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/menu_recycler_view"
-        style="@style/Chooloo.ListView"
+        style="@style/Phonix.ListView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/default_spacing"

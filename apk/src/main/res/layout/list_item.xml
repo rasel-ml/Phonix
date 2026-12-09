@@ -13,7 +13,7 @@
         android:layout_marginStart="@dimen/default_spacing"
         android:layout_marginTop="@dimen/default_spacing"
         android:paddingBottom="@dimen/default_spacing"
-        android:textAppearance="@style/Chooloo.Text.Title"
+        android:textAppearance="@style/Phonix.Text.Title"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="Header" />
@@ -60,7 +60,7 @@
                 android:layout_marginStart="@dimen/default_spacing_medium"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textAppearance="@style/Chooloo.Text.Title"
+                android:textAppearance="@style/Phonix.Text.Title"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toTopOf="@id/list_item_subtitle"
                 app:layout_constraintEnd_toStartOf="@id/list_item_left_button"
@@ -76,7 +76,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textAppearance="@style/Chooloo.Text.Caption"
+                android:textAppearance="@style/Phonix.Text.Caption"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:visibility="gone"
@@ -96,7 +96,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:textAppearance="@style/Chooloo.Text.Caption"
+                android:textAppearance="@style/Phonix.Text.Caption"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@id/list_item_sim"
@@ -145,7 +145,7 @@
 
             <app.mrm.phonix.lib.ui.widgets.IconButton
                 android:id="@+id/list_item_left_button"
-                style="@style/Chooloo.Button.Secondary.Icon"
+                style="@style/Phonix.Button.Secondary.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/default_spacing_small"
@@ -156,7 +156,7 @@
 
             <app.mrm.phonix.lib.ui.widgets.IconButton
                 android:id="@+id/list_item_right_button"
-                style="@style/Chooloo.Button.Secondary.Icon"
+                style="@style/Phonix.Button.Secondary.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/default_spacing_medium"

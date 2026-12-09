@@ -26,7 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/default_spacing_small_plus"
-            android:textAppearance="@style/Chooloo.Text.Title" />
+            android:textAppearance="@style/Phonix.Text.Title" />
     </LinearLayout>
 
     <LinearLayout
@@ -37,7 +37,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/editor_section_add"
-        style="@style/Chooloo.Button.Add"
+        style="@style/Phonix.Button.Add"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:icon="@drawable/add" />
