@@ -13,6 +13,9 @@ import android.app.PendingIntent.FLAG_IMMUTABLE
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.*
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.telecom.Call.Details.CAPABILITY_MUTE
@@ -21,6 +24,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
+import androidx.core.graphics.drawable.IconCompat
 import app.mrm.phonix.R
 import app.mrm.phonix.lib.data.model.Call
 import app.mrm.phonix.lib.data.model.Call.State.DISCONNECTED
@@ -43,6 +47,8 @@ import app.mrm.phonix.lib.receiver.CallBroadcastReceiver.Companion.ACTION_SPEAKE
 import app.mrm.phonix.lib.receiver.CallBroadcastReceiver.Companion.ACTION_UNMUTE
 import app.mrm.phonix.lib.receiver.CallBroadcastReceiver.Companion.ACTION_UNSPEAKER
 import app.mrm.phonix.lib.ui.call.CallActivity
+import app.mrm.phonix.lib.util.createPlaceholderAvatar
+import app.mrm.phonix.lib.util.initials
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -207,6 +213,40 @@ class CallNotification @Inject constructor(
             FLAG_CANCEL_CURRENT or FLAG_IMMUTABLE
         )
 
+    /** the avatar of the last caller, so that updates (mute, speaker...) don't decode it again */
+    private var _avatarCache: Triple<String?, String?, Bitmap>? = null
+
+    private fun loadAvatar(photoUri: String?, name: String?): Bitmap {
+        _avatarCache?.takeIf { it.first == photoUri && it.second == name }?.let { return it.third }
+
+        val avatar = photoUri?.takeIf { it.isNotBlank() }?.let(::decodePhoto)
+            ?: createPlaceholderAvatar(
+                context,
+                AVATAR_SIZE_PX,
+                colors.getAttrColor(R.attr.colorSecondaryContainer),
+                colors.getAttrColor(R.attr.colorOnSecondaryContainer),
+                R.drawable.person,
+                name?.takeIf { it.isNotBlank() }?.initials()
+            )
+        _avatarCache = Triple(photoUri, name, avatar)
+        return avatar
+    }
+
+    private fun decodePhoto(photoUri: String): Bitmap? = try {
+        val uri = Uri.parse(photoUri)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= AVATAR_SIZE_PX &&
+            bounds.outHeight / (sample * 2) >= AVATAR_SIZE_PX
+        ) sample *= 2
+        context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        }
+    } catch (e: Exception) {
+        null // no access to the photo any more: the placeholder is used
+    }
+
     private suspend fun buildNotification(call: Call, callback: (Notification) -> Unit) {
         val phoneAccount = phones.lookupAccount(call.number)
         val number = call.number?.takeIf { it.isNotBlank() }
@@ -217,7 +257,13 @@ class CallNotification @Inject constructor(
         val numberLine = number?.takeIf { it != name }
         val stateLine = strings.getString(call.state.stringRes)
 
-        val person = Person.Builder().setName(name).setImportant(true).build()
+        // the contact's photo, or a round avatar (initials / icon) when they have none
+        val avatar = loadAvatar(phoneAccount?.photoUri, phoneAccount?.name)
+        val person = Person.Builder()
+            .setName(name)
+            .setImportant(true)
+            .setIcon(IconCompat.createWithBitmap(avatar))
+            .build()
         val isPopUp = _isPopUp
         val needsFullScreenIntent = _needsFullScreenIntent
         val isEnding = call.state in arrayOf(DISCONNECTED, DISCONNECTING)
@@ -231,6 +277,7 @@ class CallNotification @Inject constructor(
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentTitle(name)
+            .setLargeIcon(avatar)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(_contentPendingIntent)
             .setColor(colors.getAttrColor(R.attr.colorSecondary))
@@ -325,6 +372,7 @@ class CallNotification @Inject constructor(
     companion object {
         const val ID = 420
         const val PRIORITY = NotificationCompat.PRIORITY_HIGH
+        private const val AVATAR_SIZE_PX = 256
         const val CHANNEL_ID_ONGOING_CALL = "cnc_ongoing_call"
         private const val CHANNEL_ID_LEGACY_ONGOING = "cnc_priority_low"
         const val CHANNEL_ID_INCOMING_CALL = "cnc_incoming_call"

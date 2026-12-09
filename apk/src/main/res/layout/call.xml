@@ -100,7 +100,7 @@
         android:contentDescription="@string/content_description_answer_button"
         android:padding="20dp"
         android:src="@drawable/call"
-        android:tint="@color/on_positive" />
+        android:tint="@color/call_answer_icon" />
 
     <!-- hangup button -->
     <app.mrm.phonix.lib.ui.widgets.IconButton
@@ -111,6 +111,6 @@
         android:backgroundTint="@color/negative"
         android:contentDescription="@string/content_description_reject_button"
         android:padding="20dp"
-        android:tint="@color/on_negative"
+        android:tint="@color/call_reject_icon"
         app:icon="@drawable/call_end" />
 </androidx.constraintlayout.motion.widget.MotionLayout>

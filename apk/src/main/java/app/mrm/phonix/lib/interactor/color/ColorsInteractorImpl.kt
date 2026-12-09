@@ -3,8 +3,10 @@ package app.mrm.phonix.lib.interactor.color
 import android.content.Context
 import android.content.res.Configuration
 import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import app.mrm.phonix.R
 import app.mrm.phonix.lib.util.baseobservable.BaseObservable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -27,6 +29,9 @@ class ColorsInteractorImpl @Inject constructor(
 
     override fun getColor(colorRes: Int) = ContextCompat.getColor(getThemedContext(), colorRes)
 
-    override fun getAttrColor(colorRes: Int) =
-        TypedValue().also { context.theme.resolveAttribute(colorRes, it, true) }.data
+    /** resolved in the app theme and in the theme mode the user picked (not only the system's) */
+    override fun getAttrColor(colorRes: Int): Int {
+        val themed = ContextThemeWrapper(getThemedContext(), R.style.PhonixTheme)
+        return TypedValue().also { themed.theme.resolveAttribute(colorRes, it, true) }.data
+    }
 }

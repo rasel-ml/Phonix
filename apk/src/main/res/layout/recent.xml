@@ -49,7 +49,6 @@
             android:layout_width="@dimen/popup_photo_size"
             android:layout_height="@dimen/popup_photo_size"
             android:layout_marginEnd="@dimen/default_spacing_big"
-            android:background="?attr/colorSurfaceVariant"
             android:src="@drawable/person"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

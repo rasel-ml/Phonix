@@ -11,7 +11,6 @@ import app.mrm.phonix.lib.data.model.RecentAccount
 import app.mrm.phonix.lib.di.module.IoScope
 import app.mrm.phonix.lib.di.module.MainScope
 import app.mrm.phonix.lib.interactor.animation.AnimationsInteractor
-import app.mrm.phonix.lib.interactor.drawable.DrawablesInteractor
 import app.mrm.phonix.lib.interactor.preferences.PreferencesInteractor
 import app.mrm.phonix.lib.interactor.phoneaccounts.PhonesInteractor
 import app.mrm.phonix.lib.interactor.recents.RecentsInteractor
@@ -28,7 +27,6 @@ class RecentsAdapter @Inject constructor(
     animations: AnimationsInteractor,
     private val phones: PhonesInteractor,
     private val recents: RecentsInteractor,
-    private val drawables: DrawablesInteractor,
     private val simResolver: CallSimResolver,
     preferences: PreferencesInteractor,
     @IoScope private val ioScope: CoroutineScope,
@@ -138,7 +136,7 @@ class RecentsAdapter @Inject constructor(
         if (name != null) {
             imageInitials = name.initials()
         } else {
-            drawables.getDrawable(R.drawable.person)?.let(::setImageDrawable)
+            setPlaceholderImage(R.drawable.person)
         }
     }
 

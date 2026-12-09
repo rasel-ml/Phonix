@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import androidx.core.content.ContextCompat
 import app.mrm.phonix.R
+import app.mrm.phonix.lib.util.createPlaceholderAvatar
 import app.mrm.phonix.lib.util.getAttrColor
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
@@ -59,11 +60,7 @@ class RecentFragment @Inject constructor() : BaseFragment<RecentViewState>() {
             imageUri.observe(this@RecentFragment) {
                 val image = binding.recentContactImage
                 Picasso.with(baseActivity).load(it).into(image, object : Callback {
-                    override fun onSuccess() {
-                        // the placeholder is tinted and padded; a real photo must not be
-                        image.imageTintList = null
-                        image.setPadding(0, 0, 0, 0)
-                    }
+                    override fun onSuccess() {}
 
                     override fun onError() {}
                 })
@@ -119,12 +116,20 @@ class RecentFragment @Inject constructor() : BaseFragment<RecentViewState>() {
         }
     }
 
-    /** contact photo slot before (or without) a photo: a tinted person icon on a soft circle */
+    /** contact photo slot before (or without) a photo: a person icon on a round avatar */
     private fun showPlaceholderImage() = binding.recentContactImage.apply {
         isVisible = true
-        val pad = (resources.displayMetrics.density * 12).toInt()
-        setPadding(pad, pad, pad, pad)
-        imageTintList = ColorStateList.valueOf(baseActivity.getAttrColor(R.attr.colorOnSurfaceVariant))
+        imageTintList = null
+        setPadding(0, 0, 0, 0)
+        setImageBitmap(
+            createPlaceholderAvatar(
+                baseActivity,
+                resources.getDimensionPixelSize(R.dimen.popup_photo_size),
+                baseActivity.getAttrColor(R.attr.colorSecondaryContainer),
+                baseActivity.getAttrColor(R.attr.colorOnSecondaryContainer),
+                R.drawable.person
+            )
+        )
     }
 
     companion object {

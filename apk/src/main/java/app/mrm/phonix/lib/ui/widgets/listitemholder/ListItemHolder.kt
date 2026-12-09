@@ -2,6 +2,7 @@ package app.mrm.phonix.lib.ui.widgets.listitemholder
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.text.Spannable
@@ -10,12 +11,14 @@ import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import app.mrm.phonix.R
 import app.mrm.phonix.databinding.ListItemBinding
+import app.mrm.phonix.lib.util.createPlaceholderAvatar
 import app.mrm.phonix.lib.util.getAttrColor
 import com.github.abdularis.civ.AvatarImageView.Companion.SHOW_IMAGE
 import com.github.abdularis.civ.AvatarImageView.Companion.SHOW_INITIAL
@@ -154,6 +157,23 @@ open class ListItemHolder(protected val binding: ListItemBinding) :
     fun setImageResource(imageRes: Int) {
         showImageOrInitials = true
         binding.listItemImage.setImageResource(imageRes)
+    }
+
+    /**
+     * The avatar of someone without a photo: a circle in the theme's container colour with an icon
+     * on it. The colours come from this row's own (activity) theme, so light, dark and the in-app
+     * theme choice all give a readable icon.
+     */
+    fun setPlaceholderImage(@DrawableRes iconRes: Int) {
+        val size = context.resources.getDimensionPixelSize(R.dimen.image_size_medium)
+        val bitmap = createPlaceholderAvatar(
+            context,
+            size,
+            context.getAttrColor(R.attr.colorSecondaryContainer),
+            context.getAttrColor(R.attr.colorOnSecondaryContainer),
+            iconRes
+        )
+        setImageDrawable(BitmapDrawable(context.resources, bitmap))
     }
 
     fun setImageDrawable(drawable: Drawable) {

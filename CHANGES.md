@@ -24,3 +24,10 @@
 
 ## Not changed (needs a build/device)
 - AGP/Kotlin/targetSdk upgrades, translating the ~200 missing strings per language, localizing `TimeUtils` text, `app_source_url` still points to the original Koler repo.
+
+## UI pass
+- Call screen: callers without a photo (unknown number, company, conference) used to get no avatar at all; they now get a round avatar with an icon, in the theme's container colours.
+- Call notification (pop-up and ongoing) now shows the contact's photo, or a round avatar with initials / an icon when there is none.
+- Placeholder avatars in recents, the call list, recent details and contact details are drawn with explicit theme colours from the screen's own theme, so they are readable in light, dark and the in-app theme choice.
+- Answer / hang-up icons have enough contrast in dark mode (white on the green and red buttons).
+- `ColorsInteractor.getAttrColor` now follows the in-app light/dark choice (it used the system mode).

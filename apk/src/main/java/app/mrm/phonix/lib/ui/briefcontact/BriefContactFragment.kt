@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commitNow
 import androidx.fragment.app.viewModels
+import app.mrm.phonix.R
 import app.mrm.phonix.databinding.BriefContactBinding
 import app.mrm.phonix.lib.interactor.dialog.DialogsInteractor
 import app.mrm.phonix.lib.interactor.prompt.PromptsInteractor
@@ -16,6 +17,8 @@ import app.mrm.phonix.lib.ui.accounts.AccountsViewState
 import app.mrm.phonix.lib.ui.base.BaseFragment
 import app.mrm.phonix.lib.ui.briefcontact.menu.BriefContactMenuViewState
 import app.mrm.phonix.lib.ui.phones.PhonesViewState
+import app.mrm.phonix.lib.util.createPlaceholderAvatar
+import app.mrm.phonix.lib.util.getAttrColor
 import app.mrm.phonix.lib.util.isRTL
 import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
@@ -40,7 +43,19 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
 
 
     override fun onSetup() {
-        binding.briefContactImage.isVisible = false
+        // shown until (and unless) the contact's photo is loaded
+        binding.briefContactImage.apply {
+            isVisible = true
+            setImageBitmap(
+                createPlaceholderAvatar(
+                    baseActivity,
+                    resources.getDimensionPixelSize(R.dimen.image_size_big),
+                    baseActivity.getAttrColor(R.attr.colorSecondaryContainer),
+                    baseActivity.getAttrColor(R.attr.colorOnSecondaryContainer),
+                    R.drawable.person
+                )
+            )
+        }
 
         binding.apply {
             briefContactMainActions.apply {
@@ -80,10 +95,6 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
             }
 
             contactImage.observe(this@BriefContactFragment) {
-                binding.briefContactImage.clearColorFilter()
-                binding.briefContactImage.backgroundTintList = null
-                binding.briefContactImage.imageTintList = null
-                binding.briefContactImage.isVisible = true
                 Picasso.with(baseActivity).load(it).into(binding.briefContactImage)
             }
 

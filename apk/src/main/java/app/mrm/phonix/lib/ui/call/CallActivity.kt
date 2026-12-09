@@ -2,6 +2,7 @@ package app.mrm.phonix.lib.ui.call
 
 import android.annotation.SuppressLint
 import android.os.Build
+import android.net.Uri
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.format.DateUtils
@@ -21,6 +22,7 @@ import app.mrm.phonix.lib.interactor.screen.ScreensInteractor
 import app.mrm.phonix.lib.ui.base.BaseActivity
 import app.mrm.phonix.lib.ui.call.CallViewState.UIState
 import app.mrm.phonix.lib.ui.dialpad.DialpadViewState
+import app.mrm.phonix.lib.util.createPlaceholderAvatar
 import app.mrm.phonix.lib.util.getAttrColor
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -42,13 +44,39 @@ class CallActivity : BaseActivity<CallViewState>() {
 
     private var callName: String? = null
     private var callNumber: String? = null
+    private var callImageUri: Uri? = null
+    private var callImageRes: Int = R.drawable.person
+
+    /** the contact's photo, or a round avatar with an icon when there is none */
+    private fun renderCallerImage() {
+        val image = binding.callImage
+        val uri = callImageUri
+        if (uri != null) {
+            image.setImageURI(uri)
+        } else {
+            val size = resources.getDimensionPixelSize(R.dimen.image_size_big)
+            image.setImageBitmap(
+                createPlaceholderAvatar(
+                    this,
+                    size,
+                    getAttrColor(R.attr.colorSecondaryContainer),
+                    getAttrColor(R.attr.colorOnSecondaryContainer),
+                    callImageRes
+                )
+            )
+        }
+        image.isVisible = true
+    }
 
 
     override fun onSetup() {
         screens.showWhenLocked()
 
         viewState.apply {
-            imageRes.observe(this@CallActivity, binding.callImage::setImageResource)
+            imageRes.observe(this@CallActivity) {
+                callImageRes = it
+                renderCallerImage()
+            }
             stateTextColor.observe(this@CallActivity, binding.callStateText::setTextColor)
 
             name.observe(this@CallActivity) {
@@ -62,8 +90,8 @@ class CallActivity : BaseActivity<CallViewState>() {
             }
 
             imageURI.observe(this@CallActivity) {
-                binding.callImage.setImageURI(it)
-                binding.callImage.isVisible = it != null
+                callImageUri = it
+                renderCallerImage()
             }
 
             elapsedTime.observe(this@CallActivity) {
