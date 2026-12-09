@@ -17,10 +17,6 @@ open class SettingsFragment @Inject constructor() : BaseMenuFragment() {
     override fun onSetup() {
         super.onSetup()
         viewState.apply {
-            askForColorEvent.observe(this@SettingsFragment) { ev ->
-                ev.ifNew?.let { dialogs.askForColor(it, viewState::onColorResponse) }
-            }
-
             askForThemeModeEvent.observe(this@SettingsFragment) {
                 it.ifNew?.let {
                     dialogs.askForThemeMode {
