@@ -283,15 +283,16 @@ class CallActivity : BaseActivity<CallViewState>() {
                 append('\n')
                 val start = length
                 // the SIM icon from the call log (slot number inside), a space, then the SIM name
-                val size = (binding.callNameText.textSize * 0.55f).toInt()
+                val size = (binding.callNameText.textSize * 0.55f * 1.1f).toInt()
                 val icon = BitmapDrawable(
                     resources,
                     createSimIcon(this@CallActivity, size * 7 / 8, size, simColor, sim.slotNumber)
                 ).apply { setBounds(0, 0, size * 7 / 8, size) }
                 append(" ")
-                setSpan(ImageSpan(icon, ImageSpan.ALIGN_BOTTOM), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(ImageSpan(icon, ImageSpan.ALIGN_BASELINE), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(RelativeSizeSpan(0.55f), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sim.name?.let {
-                    append(' ')
+                    append('\u00A0') // never wraps the name away from its icon
                     val nameStart = length
                     append(it)
                     setSpan(RelativeSizeSpan(0.55f), nameStart, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
