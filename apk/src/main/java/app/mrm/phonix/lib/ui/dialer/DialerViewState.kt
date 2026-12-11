@@ -45,7 +45,7 @@ class DialerViewState @Inject constructor(
 
     override fun onLongKeyClick(char: Char) = when (char) {
         '0' -> {
-            onTextChanged(text.value + "+")
+            insertAtCursor("+")
             true
         }
         '1' -> {
@@ -55,26 +55,24 @@ class DialerViewState @Inject constructor(
         else -> super.onLongKeyClick(char)
     }
 
-    override fun onTextChanged(text: String) {
+    override fun onInputChanged(text: String, cursor: Int) {
         isDeleteButtonVisible.value = text.isNotEmpty()
         isAddContactButtonVisible.value = text.isNotEmpty()
         if (text.isEmpty()) isSuggestionsVisible.value = false
-        super.onTextChanged(text)
+        super.onInputChanged(text, cursor)
     }
 
-    fun onDeleteClick() {
-        _text.value?.dropLast(1)?.let(this::onTextChanged)
-    }
+    /** Deletes the digit before the cursor, wherever the cursor is. */
+    fun onDeleteClick() = deleteBeforeCursor()
 
     fun onLongDeleteClick(): Boolean {
         onTextChanged("")
-        _text.value = ""
         return true
     }
 
     fun onCallClick() {
         if (text.value?.isEmpty() == true) {
-            _text.value = recents.getLastOutgoingCall()
+            onTextChanged(recents.getLastOutgoingCall())
         } else {
             _text.value?.let(_callNumberEvent::call)
             onFinish()

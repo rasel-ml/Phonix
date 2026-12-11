@@ -12,6 +12,7 @@ import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.content.ContextCompat
 import androidx.core.view.setPadding
 import app.mrm.phonix.R
+import app.mrm.phonix.lib.util.PhoneNumberUtils
 import app.mrm.phonix.lib.util.getAttrColor
 
 class DialpadEditText : AppCompatEditText {
@@ -44,9 +45,30 @@ class DialpadEditText : AppCompatEditText {
        textContextMenuItemListener = listener
     }
 
-    override fun setText(text: CharSequence?, type: BufferType?) {
-        super.setText(text, type)
-        text?.length?.let { setSelection(it) }
+    /** called when the user moves the cursor; the index is a position in the bare number */
+    var onCursorChanged: ((Int) -> Unit)? = null
+
+    private var _isRendering = false
+
+    /**
+     * Shows [number] with the cursor at [cursor] (a position in the bare number). The cursor is
+     * kept where it was, it is not pushed to the end of the text.
+     */
+    fun render(number: String, cursor: Int) {
+        _isRendering = true
+        try {
+            setText(number)
+            // the text may have been reformatted (separators), so the position is translated
+            setSelection(PhoneNumberUtils.displayIndexOf(text ?: "", cursor))
+        } finally {
+            _isRendering = false
+        }
+    }
+
+    override fun onSelectionChanged(selStart: Int, selEnd: Int) {
+        super.onSelectionChanged(selStart, selEnd)
+        if (_isRendering || selStart != selEnd) return
+        onCursorChanged?.invoke(PhoneNumberUtils.rawIndexOf(text ?: "", selStart))
     }
 
     override fun onTextContextMenuItem(id: Int): Boolean {

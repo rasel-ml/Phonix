@@ -36,4 +36,16 @@ class PhoneNumberUtilsTest {
         assertTrue(PhoneNumberUtils.isSecretCode("*#*#4636#*#*"))
         assertFalse(PhoneNumberUtils.isSecretCode("*#06#"))
     }
+
+    @Test
+    fun cursorMapsBetweenDisplayAndBareNumber() {
+        val shown = "012 345-67"
+        assertEquals(0, PhoneNumberUtils.rawIndexOf(shown, 0))
+        assertEquals(3, PhoneNumberUtils.rawIndexOf(shown, 4))
+        assertEquals(8, PhoneNumberUtils.rawIndexOf(shown, shown.length))
+        assertEquals(0, PhoneNumberUtils.displayIndexOf(shown, 0))
+        assertEquals(3, PhoneNumberUtils.displayIndexOf(shown, 3))
+        assertEquals(5, PhoneNumberUtils.displayIndexOf(shown, 4))
+        assertEquals(shown.length, PhoneNumberUtils.displayIndexOf(shown, 99))
+    }
 }

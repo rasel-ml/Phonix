@@ -12,6 +12,7 @@ import javax.inject.Inject
 open class ContactsFragment @Inject constructor() :
     ListFragment<ContactAccount, ContactsViewState>() {
     override val viewState: ContactsViewState by activityViewModels()
+    override val hasBottomClearance = true
 
     @Inject lateinit var prompts: PromptsInteractor
     @Inject override lateinit var adapter: ContactsAdapter

@@ -46,6 +46,8 @@
     <!--endregion-->
 
     <dimen name="search_bar_height">35dp</dimen>
+    <!-- room under the last list row so the dialpad button never covers it -->
+    <dimen name="list_bottom_clearance">100dp</dimen>
     <dimen name="fast_scroller_padding_end">4dp</dimen>
     <dimen name="recents_quick_call_margin_end">28dp</dimen>
     <item name="popup_dim_amount" format="float" type="dimen">0.4</item>

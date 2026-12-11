@@ -90,6 +90,43 @@ class CallSimResolver @Inject constructor(
         }
     }
 
+    /**
+     * A readable name of the SIM behind [handle], like "SIM 2 • Airtel", for the in-call screen.
+     * Null when the call isn't on a SIM, or the SIM can't be identified.
+     */
+    fun label(handle: PhoneAccountHandle?): String? {
+        handle ?: return null
+        if (ContextCompat.checkSelfPermission(context, READ_PHONE_STATE) != PERMISSION_GRANTED) {
+            return null
+        }
+        return try {
+            val account = telecomManager.getPhoneAccount(handle) ?: return null
+            if (!account.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION)) return null
+
+            val subscriptionId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                telephonyManager.getSubscriptionId(handle)
+            } else {
+                SubscriptionManager.INVALID_SUBSCRIPTION_ID
+            }
+            val subscription = activeSubscriptions().firstOrNull {
+                it.subscriptionId == subscriptionId
+            } ?: activeSubscriptions().firstOrNull {
+                (!it.iccId.isNullOrEmpty() && it.iccId == handle.id) ||
+                        it.subscriptionId.toString() == handle.id
+            }
+
+            val slot = subscription?.simSlotIndex?.takeIf { it >= 0 }?.plus(1)
+            val name = (subscription?.displayName ?: account.label)?.toString()?.takeIf { it.isNotBlank() }
+            when {
+                slot != null && name != null -> "SIM $slot • $name"
+                slot != null -> "SIM $slot"
+                else -> name
+            }
+        } catch (e: SecurityException) {
+            null
+        }
+    }
+
     @Synchronized
     private fun activeSubscriptions(): List<SubscriptionInfo> {
         val now = SystemClock.elapsedRealtime()

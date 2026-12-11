@@ -72,7 +72,10 @@ open class DialpadFragment @Inject constructor() : PermissionedFragment<DialpadV
                 }
         }
 
-        viewState.text.observe(this@DialpadFragment, binding.dialpadEditText::setText)
+        binding.dialpadEditText.onCursorChanged = viewState::onCursorChanged
+        viewState.text.observe(this@DialpadFragment) {
+            binding.dialpadEditText.render(it, viewState.cursor)
+        }
     }
 
     override fun onPaste() {

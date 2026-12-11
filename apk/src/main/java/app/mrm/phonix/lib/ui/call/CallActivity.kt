@@ -44,6 +44,7 @@ class CallActivity : BaseActivity<CallViewState>() {
 
     private var callName: String? = null
     private var callNumber: String? = null
+    private var callSim: String? = null
     private var callImageUri: Uri? = null
     private var callImageRes: Int = R.drawable.person
 
@@ -86,6 +87,11 @@ class CallActivity : BaseActivity<CallViewState>() {
 
             number.observe(this@CallActivity) {
                 callNumber = it
+                renderCallerName()
+            }
+
+            simLabel.observe(this@CallActivity) {
+                callSim = it
                 renderCallerName()
             }
 
@@ -258,19 +264,18 @@ class CallActivity : BaseActivity<CallViewState>() {
         viewState.attach()
     }
 
-    /** the caller's name, with their number in smaller text on the line below */
+    /** the caller's name, with their number and the SIM in smaller text on the lines below */
     private fun renderCallerName() {
         val name = callName.orEmpty()
         val number = callNumber?.takeIf { it.isNotBlank() && it != name }
+        val sim = callSim?.takeIf { it.isNotBlank() }
 
         binding.callNameText.gravity = Gravity.CENTER_HORIZONTAL
-        binding.callNameText.text = if (number == null) {
-            name
-        } else {
-            SpannableStringBuilder(name).apply {
+        binding.callNameText.text = SpannableStringBuilder(name).apply {
+            listOfNotNull(number, sim).forEach { line ->
                 append('\n')
                 val start = length
-                append(number)
+                append(line)
                 setSpan(RelativeSizeSpan(0.55f), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 setSpan(
                     ForegroundColorSpan(getAttrColor(R.attr.colorOnSurfaceVariant)),

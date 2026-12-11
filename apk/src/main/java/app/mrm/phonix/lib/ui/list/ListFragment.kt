@@ -1,6 +1,9 @@
 package app.mrm.phonix.lib.ui.list
 
+import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.recyclerview.widget.RecyclerView
 import app.mrm.phonix.R
 import app.mrm.phonix.lib.adapter.ListAdapter
 import app.mrm.phonix.lib.ui.widgets.FastScrollerTouchGate
@@ -52,6 +55,13 @@ abstract class ListFragment<ItemType, VS : ListViewState<ItemType>> : Permission
             // only the thumb starts a scroll drag, the rest of the edge belongs to the list
             FastScrollerTouchGate(this).attach()
         }
+        if (hasBottomClearance) {
+            // the list itself ends at the screen bottom; its content scrolls past the floating
+            // dialpad button, so the last row can always be brought fully into view
+            val list = binding.itemsScrollView.children.filterIsInstance<RecyclerView>().firstOrNull()
+            list?.clipToPadding = false
+            list?.updatePadding(bottom = resources.getDimensionPixelSize(R.dimen.list_bottom_clearance))
+        }
         args.getString(ARG_FILTER)?.let(viewState::onFilterChanged)
     }
 
@@ -63,6 +73,9 @@ abstract class ListFragment<ItemType, VS : ListViewState<ItemType>> : Permission
         }
     }
 
+
+    /** Whether a floating button overlaps the bottom of this list (the main screen's tabs). */
+    protected open val hasBottomClearance = false
 
     abstract val adapter: ListAdapter<ItemType>
 

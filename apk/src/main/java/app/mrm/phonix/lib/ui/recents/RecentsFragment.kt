@@ -21,6 +21,7 @@ import javax.inject.Inject
 open class RecentsFragment @Inject constructor() : ListFragment<RecentAccount, RecentsViewState>() {
     @Inject override lateinit var adapter: RecentsAdapter
     override val viewState: RecentsViewState by activityViewModels()
+    override val hasBottomClearance = true
 
     private val recentsHistoryViewState: RecentsHistoryViewState by activityViewModels()
 

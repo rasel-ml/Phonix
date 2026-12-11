@@ -49,6 +49,7 @@ import app.mrm.phonix.lib.receiver.CallBroadcastReceiver.Companion.ACTION_UNSPEA
 import app.mrm.phonix.lib.ui.call.CallActivity
 import app.mrm.phonix.lib.util.createPlaceholderAvatar
 import app.mrm.phonix.lib.util.initials
+import app.mrm.phonix.lib.util.toCircle
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -219,7 +220,7 @@ class CallNotification @Inject constructor(
     private fun loadAvatar(photoUri: String?, name: String?): Bitmap {
         _avatarCache?.takeIf { it.first == photoUri && it.second == name }?.let { return it.third }
 
-        val avatar = photoUri?.takeIf { it.isNotBlank() }?.let(::decodePhoto)
+        val avatar = photoUri?.takeIf { it.isNotBlank() }?.let(::decodePhoto)?.toCircle(AVATAR_SIZE_PX)
             ?: createPlaceholderAvatar(
                 context,
                 AVATAR_SIZE_PX,

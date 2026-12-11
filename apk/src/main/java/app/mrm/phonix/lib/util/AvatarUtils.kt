@@ -3,6 +3,9 @@ package app.mrm.phonix.lib.util
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.annotation.ColorInt
@@ -53,4 +56,23 @@ fun createPlaceholderAvatar(
         }
     }
     return bitmap
+}
+
+
+/**
+ * A round version of a photo: the centre square of it, scaled to [sizePx], with transparent corners.
+ * Notifications show the caller's photo as is, so it has to be cut round beforehand.
+ */
+fun Bitmap.toCircle(sizePx: Int): Bitmap {
+    val side = minOf(width, height)
+    val source = Rect((width - side) / 2, (height - side) / 2, (width + side) / 2, (height + side) / 2)
+    val target = Rect(0, 0, sizePx, sizePx)
+
+    val output = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(output)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    canvas.drawCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, paint)
+    paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+    canvas.drawBitmap(this, source, target, paint)
+    return output
 }

@@ -31,3 +31,15 @@
 - Placeholder avatars in recents, the call list, recent details and contact details are drawn with explicit theme colours from the screen's own theme, so they are readable in light, dark and the in-app theme choice.
 - Answer / hang-up icons have enough contrast in dark mode (white on the green and red buttons).
 - `ColorsInteractor.getAttrColor` now follows the in-app light/dark choice (it used the system mode).
+
+
+## Round 4: dialer, recents, call screen
+- Notification caller photo is now circular (`Bitmap.toCircle`).
+- Dialer: typing, pasting and long-press `+` all happen at the cursor; backspace deletes the digit
+  right before the cursor (nothing at position 0) and never moves the cursor to the end.
+- Recents/Contacts: the list is now bounded by the screen (`items.xml`: `0dp` height, bottom
+  constraint), so the fast scroller stays inside it; the list gets bottom padding
+  (`list_bottom_clearance`) so the last row can scroll clear of the dialpad button.
+- Call screen shows the SIM ("SIM 2 • name") under the caller, refreshed on every call update so
+  outgoing calls pick it up once the account is chosen/dialed (`CallSimResolver.label`).
+- Incoming popup: reviewed, left unchanged (see reply).
