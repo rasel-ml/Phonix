@@ -1,5 +1,10 @@
 package app.mrm.phonix.lib.ui.call
 
+import android.graphics.drawable.BitmapDrawable
+import android.text.style.ImageSpan
+import androidx.annotation.ColorInt
+import app.mrm.phonix.lib.interactor.sim.CallSimLabel
+import app.mrm.phonix.lib.util.createSimIcon
 import android.annotation.SuppressLint
 import android.os.Build
 import android.net.Uri
@@ -44,7 +49,7 @@ class CallActivity : BaseActivity<CallViewState>() {
 
     private var callName: String? = null
     private var callNumber: String? = null
-    private var callSim: String? = null
+    private var callSim: CallSimLabel? = null
     private var callImageUri: Uri? = null
     private var callImageRes: Int = R.drawable.person
 
@@ -268,21 +273,40 @@ class CallActivity : BaseActivity<CallViewState>() {
     private fun renderCallerName() {
         val name = callName.orEmpty()
         val number = callNumber?.takeIf { it.isNotBlank() && it != name }
-        val sim = callSim?.takeIf { it.isNotBlank() }
+        val sim = callSim
 
         binding.callNameText.gravity = Gravity.CENTER_HORIZONTAL
         binding.callNameText.text = SpannableStringBuilder(name).apply {
-            listOfNotNull(number, sim).forEach { line ->
+            number?.let { appendSmallLine(it, getAttrColor(R.attr.colorOnSurfaceVariant)) }
+            if (sim != null) {
+                val simColor = sim.color?.takeIf { it != 0 } ?: getAttrColor(R.attr.colorOnSurfaceVariant)
                 append('\n')
                 val start = length
-                append(line)
-                setSpan(RelativeSizeSpan(0.55f), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(
-                    ForegroundColorSpan(getAttrColor(R.attr.colorOnSurfaceVariant)),
-                    start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
+                // the SIM icon from the call log (slot number inside), a space, then the SIM name
+                val size = (binding.callNameText.textSize * 0.55f).toInt()
+                val icon = BitmapDrawable(
+                    resources,
+                    createSimIcon(this@CallActivity, size * 7 / 8, size, simColor, sim.slotNumber)
+                ).apply { setBounds(0, 0, size * 7 / 8, size) }
+                append(" ")
+                setSpan(ImageSpan(icon, ImageSpan.ALIGN_BOTTOM), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sim.name?.let {
+                    append(' ')
+                    val nameStart = length
+                    append(it)
+                    setSpan(RelativeSizeSpan(0.55f), nameStart, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(ForegroundColorSpan(simColor), nameStart, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
             }
         }
+    }
+
+    private fun SpannableStringBuilder.appendSmallLine(line: String, @ColorInt color: Int) {
+        append('\n')
+        val start = length
+        append(line)
+        setSpan(RelativeSizeSpan(0.55f), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(ForegroundColorSpan(color), start, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun showActiveLayout() {

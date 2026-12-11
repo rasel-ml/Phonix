@@ -9,6 +9,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ContactsSuggestionsFragment @Inject constructor() : ContactsFragment() {
     override val viewState: ContactsSuggestionsViewState by activityViewModels()
+    override val hasBottomClearance = false
 
 
     override fun onSetup() {

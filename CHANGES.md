@@ -37,9 +37,13 @@
 - Notification caller photo is now circular (`Bitmap.toCircle`).
 - Dialer: typing, pasting and long-press `+` all happen at the cursor; backspace deletes the digit
   right before the cursor (nothing at position 0) and never moves the cursor to the end.
-- Recents/Contacts: the list is now bounded by the screen (`items.xml`: `0dp` height, bottom
-  constraint), so the fast scroller stays inside it; the list gets bottom padding
+- Recents/Contacts: the list is now capped to the screen (`items.xml`: `wrap_content` +
+  `constrainedHeight` + bottom constraint; `0dp` broke every list hosted in a wrap_content parent:
+  dialer suggestions, group history, contact phones), so the fast scroller stays inside it; the list gets bottom padding
   (`list_bottom_clearance`) so the last row can scroll clear of the dialpad button.
 - Call screen shows the SIM ("SIM 2 • name") under the caller, refreshed on every call update so
   outgoing calls pick it up once the account is chosen/dialed (`CallSimResolver.label`).
 - Incoming popup: reviewed, left unchanged (see reply).
+- Fix: group recents details and dialer suggestions were empty after the list height change;
+  the extra bottom padding now applies only to the main Recents/Contacts tabs.
+- Call screen SIM line is now the call-log SIM icon (slot number inside) + SIM name, in the SIM colour from Android settings.

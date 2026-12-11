@@ -28,6 +28,13 @@ class CallSimInfo(
     val isAvailable: Boolean
 )
 
+/** The SIM of the call on the call screen: its slot, name and the colour set in Android's settings. */
+data class CallSimLabel(
+    val slotNumber: Int?,
+    val name: String?,
+    @ColorInt val color: Int?
+)
+
 /**
  * Works out the SIM of a call from the phone account saved with the call log entry (not from the
  * SIMs that happen to be installed right now).
@@ -91,10 +98,10 @@ class CallSimResolver @Inject constructor(
     }
 
     /**
-     * A readable name of the SIM behind [handle], like "SIM 2 • Airtel", for the in-call screen.
-     * Null when the call isn't on a SIM, or the SIM can't be identified.
+     * The SIM behind [handle], for the in-call screen. Null when the call isn't on a SIM, or the
+     * SIM can't be identified.
      */
-    fun label(handle: PhoneAccountHandle?): String? {
+    fun label(handle: PhoneAccountHandle?): CallSimLabel? {
         handle ?: return null
         if (ContextCompat.checkSelfPermission(context, READ_PHONE_STATE) != PERMISSION_GRANTED) {
             return null
@@ -108,20 +115,20 @@ class CallSimResolver @Inject constructor(
             } else {
                 SubscriptionManager.INVALID_SUBSCRIPTION_ID
             }
-            val subscription = activeSubscriptions().firstOrNull {
-                it.subscriptionId == subscriptionId
-            } ?: activeSubscriptions().firstOrNull {
-                (!it.iccId.isNullOrEmpty() && it.iccId == handle.id) ||
-                        it.subscriptionId.toString() == handle.id
-            }
+            val subscriptions = activeSubscriptions()
+            val subscription = subscriptions.firstOrNull { it.subscriptionId == subscriptionId }
+                ?: subscriptions.firstOrNull {
+                    (!it.iccId.isNullOrEmpty() && it.iccId == handle.id) ||
+                            it.subscriptionId.toString() == handle.id
+                }
 
-            val slot = subscription?.simSlotIndex?.takeIf { it >= 0 }?.plus(1)
-            val name = (subscription?.displayName ?: account.label)?.toString()?.takeIf { it.isNotBlank() }
-            when {
-                slot != null && name != null -> "SIM $slot • $name"
-                slot != null -> "SIM $slot"
-                else -> name
-            }
+            val name = (subscription?.displayName ?: account.label)?.toString()
+                ?.takeIf { it.isNotBlank() }
+            CallSimLabel(
+                slotNumber = subscription?.simSlotIndex?.takeIf { it >= 0 }?.plus(1),
+                name = name,
+                color = subscription?.iconTint
+            ).takeIf { it.slotNumber != null || it.name != null }
         } catch (e: SecurityException) {
             null
         }

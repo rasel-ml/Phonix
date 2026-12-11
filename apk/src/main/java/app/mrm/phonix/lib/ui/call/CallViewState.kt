@@ -30,6 +30,7 @@ import app.mrm.phonix.lib.interactor.calls.CallsInteractor
 import app.mrm.phonix.lib.interactor.color.ColorsInteractor
 import app.mrm.phonix.lib.interactor.phoneaccounts.PhonesInteractor
 import app.mrm.phonix.lib.interactor.proximity.ProximitiesInteractor
+import app.mrm.phonix.lib.interactor.sim.CallSimLabel
 import app.mrm.phonix.lib.interactor.sim.CallSimResolver
 import app.mrm.phonix.lib.interactor.string.StringsInteractor
 import app.mrm.phonix.lib.ui.base.BaseViewState
@@ -63,7 +64,7 @@ class CallViewState @Inject constructor(
 
     private val _name = MutableLiveData<String?>()
     private val _number = MutableLiveData<String?>()
-    private val _simLabel = MutableLiveData<String?>()
+    private val _simLabel = MutableLiveData<CallSimLabel?>()
     private val _imageRes = MutableLiveData<Int>()
     private val _uiState = MutableLiveData<UIState>(UIState.ACTIVE)
     private val _imageURI = MutableLiveData<Uri?>(null)
@@ -93,7 +94,7 @@ class CallViewState @Inject constructor(
 
     val name = _name as LiveData<String?>
     val number = _number as LiveData<String?>
-    val simLabel = _simLabel as LiveData<String?>
+    val simLabel = _simLabel as LiveData<CallSimLabel?>
     val imageRes = _imageRes as LiveData<Int>
     val uiState = _uiState as LiveData<UIState>
     val imageURI = _imageURI as LiveData<Uri?>

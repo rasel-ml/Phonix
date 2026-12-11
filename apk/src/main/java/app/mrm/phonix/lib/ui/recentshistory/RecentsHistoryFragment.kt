@@ -9,6 +9,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class RecentsHistoryFragment : RecentsFragment() {
     override val viewState: RecentsHistoryViewState by activityViewModels()
     override val showFilterChips = false
+    override val hasBottomClearance = false
 
     override fun onSetup() {
         super.onSetup()
