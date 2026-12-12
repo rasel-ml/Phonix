@@ -10,7 +10,6 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -66,11 +65,12 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
             isFavorite.observe(this@BriefContactFragment) {
                 menuViewState.onIsFavorite(it)
                 binding.briefContactIconFav.isVisible = it
-                bindAction(
-                    binding.briefContactActionFavorite.root,
-                    if (it) R.drawable.star else R.drawable.star_border,
-                    if (it) R.string.action_unset_favorite else R.string.action_set_favorite,
-                )
+                binding.briefContactButtonFavorite.apply {
+                    setImageResource(if (it) R.drawable.star else R.drawable.star_border)
+                    contentDescription = getString(
+                        if (it) R.string.action_unset_favorite else R.string.action_set_favorite
+                    )
+                }
             }
 
             contactName.observe(this@BriefContactFragment) {
@@ -127,25 +127,15 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
 
     private fun setupActionBar() {
         binding.apply {
-            bindAction(briefContactActionEdit.root, R.drawable.edit, R.string.content_description_edit)
-            bindAction(briefContactActionDelete.root, R.drawable.delete, R.string.action_delete_contact)
-            bindAction(briefContactActionHistory.root, R.drawable.history, R.string.action_show_history)
-
-            briefContactActionFavorite.root.setOnClickListener {
+            briefContactButtonFavorite.setOnClickListener {
                 menuViewState.onSetFavorite(viewState.isFavorite.value != true)
             }
-            briefContactActionEdit.root.setOnClickListener { viewState.onEditClick() }
-            briefContactActionDelete.root.setOnClickListener {
+            briefContactButtonEdit.setOnClickListener { viewState.onEditClick() }
+            briefContactButtonDelete.setOnClickListener {
                 menuViewState.onMenuItemClick(R.id.menu_brief_contact_delete)
             }
-            briefContactActionHistory.root.setOnClickListener { menuViewState.onShowHistory() }
+            briefContactButtonHistory.setOnClickListener { menuViewState.onShowHistory() }
         }
-    }
-
-    private fun bindAction(action: View, @DrawableRes icon: Int, @StringRes label: Int) {
-        action.findViewById<ImageView>(R.id.action_icon).setImageResource(icon)
-        action.findViewById<TextView>(R.id.action_label).setText(label)
-        action.contentDescription = getString(label)
     }
 
     private fun showPhones(phones: List<PhoneAccount>) {
