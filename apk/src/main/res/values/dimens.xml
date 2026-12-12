@@ -18,6 +18,7 @@
     <!--endregion-->
 
     <!--region image size-->
+    <dimen name="brief_contact_photo_size">112dp</dimen>
     <dimen name="image_size_big">110dp</dimen>
     <dimen name="image_size_medium">45dp</dimen>
     <dimen name="image_size_small">30dp</dimen>

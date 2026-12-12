@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/default_spacing_big"
+    android:paddingTop="@dimen/default_spacing_small"
+    android:paddingEnd="@dimen/default_spacing"
+    android:paddingBottom="@dimen/default_spacing_small">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/phone_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/Phonix.Text.Title"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="+1 555 0100" />
+
+        <TextView
+            android:id="@+id/phone_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/Phonix.Text.Body"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Mobile" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/phone_sms"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/content_description_sms"
+        android:src="@drawable/chat"
+        app:tint="?attr/colorPrimary" />
+
+    <ImageButton
+        android:id="@+id/phone_call"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/content_description_call"
+        android:src="@drawable/call"
+        app:tint="?attr/colorPrimary" />
+</LinearLayout>

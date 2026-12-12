@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import app.mrm.phonix.lib.ui.accounts.AccountsFragment
 import app.mrm.phonix.lib.ui.base.BaseChoicesFragment
 import app.mrm.phonix.lib.ui.briefcontact.BriefContactFragment
-import app.mrm.phonix.lib.ui.briefcontact.menu.BriefContactMenuFragment
 import app.mrm.phonix.lib.ui.callitems.CallItemsFragment
 import app.mrm.phonix.lib.ui.contacts.ContactsFragment
 import app.mrm.phonix.lib.ui.contacts.suggestions.ContactsSuggestionsFragment
@@ -27,7 +26,6 @@ interface FragmentFactory {
     fun getRecentMenuFragment(): RecentMenuFragment
     fun getPermissionFragment(): PermissionFragment
     fun getRecentFragment(recentId: Long): RecentFragment
-    fun getBriefContactMenuFragment(): BriefContactMenuFragment
     fun getDialerFragment(text: String? = null): DialerFragment
     fun getPhonesFragment(contactId: Long? = null): PhonesFragment
     fun getContactsSuggestionsFragment(): ContactsSuggestionsFragment

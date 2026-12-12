@@ -1,62 +1,43 @@
 package app.mrm.phonix.lib.ui.briefcontact
 
-import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import app.mrm.phonix.R
 import app.mrm.phonix.lib.data.model.ContactAccount
+import app.mrm.phonix.lib.data.model.ContactInfoItem
+import app.mrm.phonix.lib.data.model.PhoneAccount
+import app.mrm.phonix.lib.data.repository.phones.PhonesRepository
+import app.mrm.phonix.lib.interactor.contacts.ContactDetailsReader
 import app.mrm.phonix.lib.interactor.contacts.ContactsInteractor
 import app.mrm.phonix.lib.interactor.navigation.NavigationsInteractor
-import app.mrm.phonix.lib.interactor.permission.PermissionsInteractor
-import app.mrm.phonix.lib.interactor.phoneaccounts.PhonesInteractor
 import app.mrm.phonix.lib.ui.base.BaseViewState
-import app.mrm.phonix.lib.util.DataLiveEvent
-import app.mrm.phonix.lib.util.LiveEvent
-import app.mrm.phonix.lib.util.MutableDataLiveEvent
-import app.mrm.phonix.lib.util.MutableLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class BriefContactViewState @Inject constructor(
-    private val phones: PhonesInteractor,
     private val contacts: ContactsInteractor,
+    private val phonesRepository: PhonesRepository,
+    private val detailsReader: ContactDetailsReader,
     private val navigations: NavigationsInteractor,
 ) : BaseViewState() {
-    private var firstNumber: String? = null
     private var contact: ContactAccount? = null
 
     private val _contactId = MutableLiveData<Long>()
-    private val _contactImage = MutableLiveData<Uri>()
+    private val _contactImage = MutableLiveData<android.net.Uri>()
     private val _isFavorite = MutableLiveData<Boolean>()
     private val _contactName = MutableLiveData<String?>()
-    private val _contactNumber = MutableLiveData<String?>()
-    private val _showMoreEvent = MutableLiveEvent()
-    private val _callEvent = MutableDataLiveEvent<String>()
+    private val _phones = MutableLiveData<List<PhoneAccount>>(emptyList())
+    private val _details = MutableLiveData<List<ContactInfoItem>>(emptyList())
 
     val contactId = _contactId as LiveData<Long>
-    val contactImage = _contactImage as LiveData<Uri>
+    val contactImage = _contactImage as LiveData<android.net.Uri>
     val isFavorite = _isFavorite as LiveData<Boolean>
     val contactName = _contactName as LiveData<String?>
-    val contactNumber = _contactNumber as LiveData<String?>
-    val showMoreEvent = _showMoreEvent as LiveEvent
-    val callEvent = _callEvent as DataLiveEvent<String>
+    val phones = _phones as LiveData<List<PhoneAccount>>
+    val details = _details as LiveData<List<ContactInfoItem>>
 
-
-    private fun withFirstNumber(callback: (String?) -> Unit) {
-        if (firstNumber != null) {
-            callback.invoke(firstNumber)
-        } else {
-            contact?.let {
-                viewModelScope.launch {
-                    firstNumber = phones.getContactAccounts(it.id).getOrNull(0)?.number
-                    callback.invoke(firstNumber)
-                }
-            }
-        }
-    }
 
     fun onContactId(contactId: Long) {
         _contactId.value = contactId
@@ -65,31 +46,23 @@ class BriefContactViewState @Inject constructor(
                 contact = it
                 _contactName.value = it?.name
                 _isFavorite.value = it?.starred == true
-                withFirstNumber { _contactNumber.value = it }
                 it?.photoUri?.let { uri ->
-                    _contactImage.value = Uri.parse(uri)
+                    _contactImage.value = android.net.Uri.parse(uri)
                 }
+                // emails, addresses... can change together with the contact
+                _details.value = detailsReader.read(contactId)
             }
+        }
+        viewModelScope.launch {
+            phonesRepository.getPhones(contactId, null).collect { _phones.value = it }
         }
     }
 
-    fun onCallClick() {
-        withFirstNumber {
-            it?.let(_callEvent::call) ?: run {
-                onError(R.string.error_no_number_to_call)
-            }
-        }
-    }
-
-    fun onSmsClick() {
-        withFirstNumber { it?.let(navigations::sendSMS) }
+    fun onSmsClick(number: String) {
+        navigations.sendSMS(number)
     }
 
     fun onEditClick() {
         contactId.value?.let(navigations::editContact)
-    }
-
-    fun onMoreClick() {
-        _showMoreEvent.call()
     }
 }

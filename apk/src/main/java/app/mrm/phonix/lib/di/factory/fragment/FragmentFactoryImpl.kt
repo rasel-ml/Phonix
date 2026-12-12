@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import app.mrm.phonix.lib.ui.accounts.AccountsFragment
 import app.mrm.phonix.lib.ui.base.BaseChoicesFragment
 import app.mrm.phonix.lib.ui.briefcontact.BriefContactFragment
-import app.mrm.phonix.lib.ui.briefcontact.menu.BriefContactMenuFragment
 import app.mrm.phonix.lib.ui.callitems.CallItemsFragment
 import app.mrm.phonix.lib.ui.contacts.ContactsFragment
 import app.mrm.phonix.lib.ui.contacts.suggestions.ContactsSuggestionsFragment
@@ -32,7 +31,6 @@ class FragmentFactoryImpl @Inject constructor() : FragmentFactory {
     override fun getContactsSuggestionsFragment() = ContactsSuggestionsFragment()
     override fun getDialerFragment(text: String?) = DialerFragment.newInstance(text)
     override fun getRecentFragment(recentId: Long) = RecentFragment.newInstance(recentId)
-    override fun getBriefContactMenuFragment() = BriefContactMenuFragment()
     override fun getAccountsFragment(contactId: Long?) =
         AccountsFragment.newInstance(contactId)
 

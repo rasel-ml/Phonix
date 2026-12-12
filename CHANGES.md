@@ -47,3 +47,16 @@
 - Fix: group recents details and dialer suggestions were empty after the list height change;
   the extra bottom padding now applies only to the main Recents/Contacts tabs.
 - Call screen SIM line is now the call-log SIM icon (slot number inside) + SIM name, in the SIM colour from Android settings.
+
+## Round 5: contact popup redesign
+- `brief_contact.xml` rebuilt: centred photo inside a ring (small gap), name below, a star badge on
+  the ring for favourites. Phone numbers are one row each (number + label, SMS and call buttons);
+  the WhatsApp row is gone.
+- Fixed bottom action bar (favourite toggle, edit, delete, call history) outside the scroll view,
+  fading/sliding in with the popup. It reuses `BriefContactMenuViewState` (favourite, delete + confirm,
+  history), `BriefContactViewState.onEditClick`, and `PhonesViewState` (call, copy) as before.
+- The popup opens at "photo + name + up to 5 numbers" (`MaxHeightNestedScrollView`); further numbers,
+  emails, organisation, addresses, websites, nickname, dates and notes (`ContactDetailsReader`)
+  are below, reached by scrolling.
+- `BriefContactMenuFragment` (the "more" sheet) removed; its observers moved into the popup.
+  `AccountsFragment` / `AccountsViewState` are no longer shown anywhere and can be deleted.
