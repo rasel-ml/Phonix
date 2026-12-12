@@ -28,28 +28,30 @@
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingStart="@dimen/default_spacing"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:paddingTop="@dimen/default_spacing"
                 android:paddingEnd="@dimen/default_spacing">
 
+                <!-- room around the circle (and no clipping) so the whole ring is always drawn -->
                 <FrameLayout
                     android:layout_width="@dimen/brief_contact_photo_size"
-                    android:layout_height="@dimen/brief_contact_photo_size">
+                    android:layout_height="@dimen/brief_contact_photo_size"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
-                    <!-- the ring -->
-                    <com.google.android.material.imageview.ShapeableImageView
+                    <!-- the ring: a plain round view, its stroke is drawn fully inside its bounds -->
+                    <View
+                        android:id="@+id/brief_contact_ring"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        app:shapeAppearanceOverlay="@style/Phonix.Image.Profile"
-                        app:strokeColor="?attr/colorPrimary"
-                        app:strokeWidth="2dp" />
+                        android:layout_height="match_parent" />
 
-                    <!-- the photo, a small gap inside the ring -->
+                    <!-- the photo, a gap inside the ring -->
                     <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/brief_contact_image"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_margin="8dp"
+                        android:layout_margin="@dimen/brief_contact_photo_inset"
                         android:scaleType="centerCrop"
                         android:src="@drawable/person"
                         app:shapeAppearanceOverlay="@style/Phonix.Image.Profile" />
@@ -80,6 +82,7 @@
                 <TextView
                     android:id="@+id/brief_contact_text_name"
                     android:layout_width="match_parent"
+                    android:background="?attr/selectableItemBackground"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/default_spacing"
                     android:layout_marginBottom="@dimen/default_spacing_small"

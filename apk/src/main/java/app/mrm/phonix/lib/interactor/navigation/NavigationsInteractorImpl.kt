@@ -58,6 +58,29 @@ class NavigationsInteractorImpl @Inject constructor(
         )
     }
 
+    override fun dialNumber(number: String) {
+        val uri = Uri.fromParts("tel", number, null)
+        try {
+            // our own dialer first, so the number lands in this app
+            context.startActivity(
+                Intent(ACTION_DIAL, uri).setPackage(context.packageName).addFlags(FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: android.content.ActivityNotFoundException) {
+            context.startActivity(Intent(ACTION_DIAL, uri).addFlags(FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    override fun sendEmail(address: String) {
+        try {
+            context.startActivity(
+                Intent(ACTION_SENDTO, Uri.fromParts("mailto", address, null))
+                    .addFlags(FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: android.content.ActivityNotFoundException) {
+            // no email app installed
+        }
+    }
+
     override fun sendSMS(number: String?) {
         context.startActivity(
             Intent(

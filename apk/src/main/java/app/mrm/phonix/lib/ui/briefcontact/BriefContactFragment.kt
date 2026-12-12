@@ -1,6 +1,7 @@
 package app.mrm.phonix.lib.ui.briefcontact
 
 import android.animation.ValueAnimator
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,7 +23,6 @@ import app.mrm.phonix.lib.interactor.dialog.DialogsInteractor
 import app.mrm.phonix.lib.interactor.prompt.PromptsInteractor
 import app.mrm.phonix.lib.interactor.telecom.CallStarter
 import app.mrm.phonix.lib.ui.base.BaseFragment
-import app.mrm.phonix.lib.ui.briefcontact.menu.BriefContactMenuViewState
 import app.mrm.phonix.lib.ui.phones.PhonesViewState
 import app.mrm.phonix.lib.ui.widgets.MaxHeightNestedScrollView
 import app.mrm.phonix.lib.util.createPlaceholderAvatar
@@ -38,9 +38,8 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
     override val viewState: BriefContactViewState by viewModels()
 
     protected val binding by lazy { BriefContactBinding.inflate(layoutInflater) }
-    // The call, copy and favorite / delete / history handlers already live in these two.
+    // the existing call handler (it asks for the call permissions)
     private val phonesViewState: PhonesViewState by activityViewModels()
-    private val menuViewState: BriefContactMenuViewState by activityViewModels()
 
     @Inject lateinit var prompts: PromptsInteractor
     @Inject lateinit var dialogs: DialogsInteractor
@@ -59,11 +58,11 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
             )
         )
 
+        setupRing()
         setupActionBar()
 
         viewState.apply {
             isFavorite.observe(this@BriefContactFragment) {
-                menuViewState.onIsFavorite(it)
                 binding.briefContactIconFav.isVisible = it
                 binding.briefContactButtonFavorite.apply {
                     setImageResource(if (it) R.drawable.star else R.drawable.star_border)
@@ -75,7 +74,6 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
 
             contactName.observe(this@BriefContactFragment) {
                 binding.briefContactTextName.text = it
-                it?.let(menuViewState::onContactName)
                 binding.briefContactHeader.layoutDirection =
                     if (it?.isRTL() == true) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
             }
@@ -94,15 +92,11 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
             it.ifNew?.let(callStarter::call)
         }
 
-        menuViewState.apply {
-            finishEvent.observe(this@BriefContactFragment) {
-                viewState.onFinish()
-            }
-
+        viewState.apply {
             showHistoryEvent.observe(this@BriefContactFragment) {
                 it.ifNew?.let {
                     prompts.showFragment(
-                        fragmentFactory.getRecentsHistoryFragment(menuViewState.contactName.value)
+                        fragmentFactory.getRecentsHistoryFragment(contactName.value)
                     )
                 }
             }
@@ -110,12 +104,15 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
             confirmDeleteEvent.observe(this@BriefContactFragment) {
                 it.ifNew?.let {
                     dialogs.askForValidation(R.string.explain_delete_contact) { bl ->
-                        if (bl) menuViewState.onDelete()
+                        if (bl) onDeleteConfirmed()
                     }
                 }
             }
+        }
 
-            onContactId(args.getLong(ARG_CONTACT_ID))
+        binding.briefContactTextName.setOnClickListener {
+            binding.briefContactTextName.text?.toString()?.takeIf { it.isNotBlank() }
+                ?.let(viewState::onCopy)
         }
 
         // phones and details load asynchronously: keep the initial height in step with them
@@ -125,16 +122,31 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
         animateActionBarIn()
     }
 
+    /** A round ring drawn completely inside its square view, so it can't be clipped or squashed. */
+    private fun setupRing() {
+        binding.briefContactRing.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(android.graphics.Color.TRANSPARENT)
+            setStroke(
+                (RING_WIDTH_DP * resources.displayMetrics.density).toInt(),
+                baseActivity.getAttrColor(R.attr.colorPrimary)
+            )
+        }
+    }
+
     private fun setupActionBar() {
         binding.apply {
-            briefContactButtonFavorite.setOnClickListener {
-                menuViewState.onSetFavorite(viewState.isFavorite.value != true)
-            }
+            briefContactButtonFavorite.setOnClickListener { viewState.onFavoriteClick() }
             briefContactButtonEdit.setOnClickListener { viewState.onEditClick() }
-            briefContactButtonDelete.setOnClickListener {
-                menuViewState.onMenuItemClick(R.id.menu_brief_contact_delete)
+            briefContactButtonDelete.setOnClickListener { viewState.onDeleteClick() }
+            briefContactButtonHistory.setOnClickListener { viewState.onHistoryClick() }
+
+            // the scroll area leaves this much room below itself for the bar (updated once it is measured)
+            briefContactScroll.reservedHeight =
+                (ACTION_BAR_ESTIMATE_DP * resources.displayMetrics.density).toInt()
+            briefContactActionBar.addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->
+                briefContactScroll.reservedHeight = bottom - top
             }
-            briefContactButtonHistory.setOnClickListener { menuViewState.onShowHistory() }
         }
     }
 
@@ -153,8 +165,10 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
             row.findViewById<View>(R.id.phone_sms).setOnClickListener {
                 viewState.onSmsClick(phone.number)
             }
+            // tap copies, long press opens the dialer with the number typed in
+            row.setOnClickListener { viewState.onCopy(phone.number) }
             row.setOnLongClickListener {
-                phonesViewState.onItemLongClick(phone)
+                viewState.onDialNumber(phone.number)
                 true
             }
             container.addView(row)
@@ -169,6 +183,11 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
                 .inflate(R.layout.brief_contact_detail, container, false)
             row.findViewById<ImageView>(R.id.detail_icon).setImageResource(iconOf(detail.kind))
             row.findViewById<TextView>(R.id.detail_value).text = detail.value
+            row.setOnClickListener { viewState.onCopy(detail.value) }
+            row.findViewById<View>(R.id.detail_action).apply {
+                isVisible = detail.kind == ContactInfoItem.Kind.EMAIL
+                setOnClickListener { viewState.onEmailClick(detail.value) }
+            }
             row.findViewById<TextView>(R.id.detail_label).apply {
                 text = detail.label
                 isVisible = !detail.label.isNullOrBlank()
@@ -205,14 +224,13 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
         scroll.maxVisibleHeight = limit
     }
 
+    /** Fades the bar in with the popup; it never moves, so it can't end up half out of view. */
     private fun animateActionBarIn() {
         val bar = binding.briefContactActionBar
         if (!ValueAnimator.areAnimatorsEnabled()) return
         bar.alpha = 0f
-        bar.translationY = ACTION_BAR_SLIDE_DP * resources.displayMetrics.density
         bar.animate()
             .alpha(1f)
-            .translationY(0f)
             .setDuration(ACTION_BAR_ANIMATION_MILLIS)
             .setInterpolator(DecelerateInterpolator())
             .start()
@@ -223,7 +241,8 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
         const val ARG_CONTACT_ID = "contact_id"
         private const val MAX_VISIBLE_PHONES = 5
         private const val MAX_SCREEN_FRACTION = 0.75f
-        private const val ACTION_BAR_SLIDE_DP = 24
+        private const val ACTION_BAR_ESTIMATE_DP = 100
+        private const val RING_WIDTH_DP = 4
         private const val ACTION_BAR_ANIMATION_MILLIS = 250L
 
         fun newInstance(contactId: Long) = BriefContactFragment().apply {
